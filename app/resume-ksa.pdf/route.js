@@ -8,7 +8,7 @@ export async function GET() {
   const bytes = await buildResumePdf({
     title: 'AI Implementation Engineer',
     resume_variant: 'se', saudi: true,
-    resume_plan: { project_order: ['ztbl', 'pepsico', 'eclagent', 'portal', 'zatca', 'mmm'] },
+    resume_plan: { project_order: ['zatca', 'ztbl', 'pepsico', 'portal', 'mmm', 'eclagent'] },
   });
   return new Response(Buffer.from(bytes), {
     headers: {
