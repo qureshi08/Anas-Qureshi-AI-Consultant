@@ -1,33 +1,33 @@
-/* Apple product page feel (2026-12-12, Anas: "everything should feel like Apple website product, not cheap").
-   System San Francisco type with tight tracking, #f5f5f7 ground, white rounded tiles with soft depth,
-   one accent per product, pill buttons, frosted glass bars, generous whitespace, quiet motion.
-   The old variable names are kept on purpose so every admin page picks up the new look without edits. */
+/* Apple product page feel in the Anas Qureshi brand colours (2026-12-12). Structure from Apple: system type, big
+   tight headlines, rounded tiles, soft depth, pill buttons, frosted bars, whitespace. Colour from the brand:
+   Paper #FFFDF5, Ink #1A1205, Brick #D94F00 (one accent), Forest #2D7A4F (success), Amber #C8960C (rare).
+   Never Apple blue, never purple, never gradient text. Old variable names kept so admin pages follow. */
 :root {
-  --ground: #f5f5f7;
-  --paper: #ffffff;
-  --paper2: #f5f5f7;
-  --paper3: #e8e8ed;
-  --ink: #1d1d1f;
-  --ink2: #1d1d1f;
-  --ink3: #6e6e73;
-  --grey: #86868b;
-  --line: #d2d2d7;
+  --ground: #FFFDF5;
+  --paper: #FFFEFA;
+  --paper2: #F6F1E4;
+  --paper3: #ECE5D3;
+  --ink: #1A1205;
+  --ink2: #1A1205;
+  --ink3: #6B6355;
+  --grey: #8A8272;
+  --line: #E4DCCA;
   --hair: rgba(0,0,0,.08);
-  --dark: #000000;
-  --accent: #0071e3;
-  --accent-hover: #0077ed;
-  --brick: #0071e3;          /* old emphasis colour, now the accent */
-  --brick-mid: #2997ff;      /* accent on dark */
-  --forest: #248a3d;
-  --forest2: #248a3d;
-  --amber: #b25000;
+  --dark: #1A1205;
+  --accent: #D94F00;
+  --accent-hover: #BF4500;
+  --brick: #D94F00;          /* old emphasis colour, now the accent */
+  --brick-mid: #FF8A3D;      /* accent on dark */
+  --forest: #2D7A4F;
+  --forest2: #2D7A4F;
+  --amber: #C8960C;
   --red: #e30000;
-  --forest-fill: #eaf7ee;
-  --amber-fill: #fff4e5;
-  --brick-fill: #e8f2fd;
-  --brick-light: #e8f2fd;
-  --forest-light: #eaf7ee;
-  --amber-light: #fff4e5;
+  --forest-fill: #E7F1EA;
+  --amber-fill: #FBF3DC;
+  --brick-fill: #FBE9DD;
+  --brick-light: #FBE9DD;
+  --forest-light: #E7F1EA;
+  --amber-light: #FBF3DC;
   --shadow: 0 2px 6px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06);
   --shadow-lg: 0 4px 12px rgba(0,0,0,.05), 0 24px 60px rgba(0,0,0,.10);
   --radius: 18px;
@@ -53,13 +53,13 @@ body {
   text-rendering: optimizeLegibility;
 }
 a { color: inherit; }
-::selection { background: rgba(0,113,227,.18); }
+::selection { background: rgba(217,79,0,.18); }
 h1, h2, h3, .hand { font-family: var(--font-display); font-weight: 600; letter-spacing: -.028em; line-height: 1.08; color: var(--ink); }
 
 /* shared bits */
 .mono { font-family: var(--font-body); letter-spacing: -.01em; }
 .em { font-style: normal; color: var(--accent); }
-.grad { background: linear-gradient(90deg, #0071e3, #7d4dff 55%, #e3366c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad { color: var(--accent); }   /* one solid brand emphasis colour, never a gradient */
 .eyebrow { font-size: 17px; font-weight: 600; color: var(--ink3); letter-spacing: -.01em; }
 
 .btn {
@@ -74,7 +74,7 @@ h1, h2, h3, .hand { font-family: var(--font-display); font-weight: 600; letter-s
 .btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .btn.ghost:hover { background: var(--accent); color: #fff; }
 .btn.dark { background: var(--ink); }
-.btn.dark:hover { background: #333336; }
+.btn.dark:hover { background: #2E2618; }
 .link { color: var(--accent); text-decoration: none; }
 .link:hover { text-decoration: underline; }
 .link::after { content: ' ›'; }
@@ -94,19 +94,19 @@ h1, h2, h3, .hand { font-family: var(--font-display); font-weight: 600; letter-s
   display: inline-block; font-weight: 600; font-size: 12px; color: var(--accent);
   background: var(--brick-fill); border-radius: 980px; padding: 4px 12px;
 }
-.window { background: #1d1d1f; border-radius: var(--radius); box-shadow: var(--shadow-lg); overflow: hidden; }
+.window { background: #1A1205; border-radius: var(--radius); box-shadow: var(--shadow-lg); overflow: hidden; }
 .window-bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; background: rgba(255,255,255,.04); }
 .window-bar i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .window-bar i:nth-child(1) { background: #ff5f57; } .window-bar i:nth-child(2) { background: #febc2e; } .window-bar i:nth-child(3) { background: #28c840; }
 
-.glass { background: rgba(251,251,253,.8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.glass { background: rgba(255,253,245,.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 
 input, textarea, select {
   font-family: var(--font-body); font-size: 17px; letter-spacing: -.022em; width: 100%;
   padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px;
   background: var(--paper); color: var(--ink); transition: border-color .2s, box-shadow .2s;
 }
-input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(0,113,227,.15); }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(217,79,0,.15); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 button { font-family: var(--font-body); }
 table { font-family: var(--font-body); border-collapse: collapse; }
