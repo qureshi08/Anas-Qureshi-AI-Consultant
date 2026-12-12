@@ -4,6 +4,7 @@
 // this browser only keeps the intake id so the person can close the page and come back.
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '../../lib/supabase/client';
+import { FILER_WELCOME as WELCOME } from '../../lib/filer/prompt';
 
 const KEY = 'filer_intake_id';
 const isUrdu = t => (t.match(/[؀-ۿ]/g) || []).length > (t.match(/[A-Za-z]/g) || []).length;
@@ -65,8 +66,8 @@ export default function FilerChat({ ig }) {
         const h = await api('/api/filer/chat', { action: 'history', id: saved }).catch(() => ({}));
         if (h && Array.isArray(h.messages)) { setId(saved); setMsgs(h.messages); setDone(!!h.complete); setProgress(h.progress || 0); return; }
       }
-      const s = await api('/api/filer/chat', { action: 'start', ig }).catch(() => ({}));
-      if (s.id) { try { localStorage.setItem(KEY, s.id); } catch {} setId(s.id); setMsgs(s.messages || []); }
+      // Nothing is saved until they type or attach something, so an open with no reply leaves no row.
+      setMsgs([{ role: 'assistant', content: WELCOME }]);
     })();
   }, [ig]);
 
@@ -84,14 +85,25 @@ export default function FilerChat({ ig }) {
     if (r.complete) { setDone(true); setProgress(100); }
   }
 
+  // Create the intake on the first real message or file, not on page open.
+  async function ensureId() {
+    if (id) return id;
+    const s = await api('/api/filer/chat', { action: 'start', ig }).catch(() => ({}));
+    if (!s.id) return null;
+    try { localStorage.setItem(KEY, s.id); } catch {}
+    setId(s.id);
+    return s.id;
+  }
+
   async function send(e) {
     e?.preventDefault();
     const t = text.trim();
-    if (!t || !id || busy) return;
+    if (!t || busy) return;
     setText('');
     setMsgs(m => [...m, { role: 'user', content: t }]);
     setBusy(true);
-    const r = await api('/api/filer/chat', { action: 'message', id, text: t }).catch(() => ({}));
+    const cid = await ensureId();
+    const r = cid ? await api('/api/filer/chat', { action: 'message', id: cid, text: t }).catch(() => ({})) : {};
     setBusy(false);
     took(r);
   }
@@ -99,7 +111,9 @@ export default function FilerChat({ ig }) {
   async function onFiles(ev) {
     const files = Array.from(ev.target.files || []);
     ev.target.value = '';
-    if (!files.length || !id) return;
+    if (!files.length) return;
+    const id = await ensureId();
+    if (!id) return;
     const sb = createClient();
     let any = false;
     for (const f of files) {
@@ -170,13 +184,13 @@ export default function FilerChat({ ig }) {
 
       <footer className="dock glass">
         <input ref={fileRef} type="file" multiple accept="application/pdf,image/*" hidden onChange={onFiles} />
-        <button type="button" className="attach" onClick={() => fileRef.current?.click()} disabled={!id || !!upl}>
+        <button type="button" className="attach" onClick={() => fileRef.current?.click()} disabled={!!upl}>
           {Icon.plus}<span>Add CNIC, salary slip or bank statement</span>
         </button>
         <form className="composer" onSubmit={send}>
-          <textarea ref={taRef} dir="auto" rows={1} value={text} placeholder={id ? 'Message' : 'Loading…'}
-            onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) send(e); }} disabled={!id} />
-          <button type="submit" className={`send ${text.trim() ? 'on' : ''}`} disabled={!id || busy || !text.trim()} aria-label="Send">{Icon.up}</button>
+          <textarea ref={taRef} dir="auto" rows={1} value={text} placeholder={'Message'}
+            onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) send(e); }} />
+          <button type="submit" className={`send ${text.trim() ? 'on' : ''}`} disabled={busy || !text.trim()} aria-label="Send">{Icon.up}</button>
         </form>
       </footer>
     </div>
