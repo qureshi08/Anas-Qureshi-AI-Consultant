@@ -16,6 +16,7 @@ const TABS = [
   // Added 2026-11-16 (Anas: "along with the saudi jobs, startup roles, and this one too").
   { href: '/admin/jobs/remote', label: '3. Remote jobs' },
   { href: '/admin/freelance', label: '4. Freelance' },
+  { href: '/admin/filer', label: 'Filers' },
   { href: '/admin/inboxes', label: 'Inboxes' },
   { href: '/admin/archive', label: 'Archive' },
 ];
