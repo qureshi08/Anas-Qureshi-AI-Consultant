@@ -17,7 +17,7 @@ const TABS = [
 export default function ColdEmailNav() {
   const pathname = usePathname();
   return (
-    <div style={{ borderBottom: '1.5px dashed rgba(26,18,5,0.2)', paddingBottom: 14, marginBottom: 20 }}>
+    <div style={{ borderBottom: '1px solid rgba(0,0,0,.08)', paddingBottom: 14, marginBottom: 20 }}>
       <div className="mono" style={{ fontSize: 10, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: '.12em', marginBottom: 8 }}>
         Cold email workspace
       </div>

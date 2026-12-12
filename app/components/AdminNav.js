@@ -27,7 +27,7 @@ const ARCHIVE_PATHS = ['/admin/archive', '/admin/pitches', '/admin/inbound', '/a
 export default function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
+    <nav style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 28, background: 'rgba(0,0,0,.05)', borderRadius: 14, padding: 4, width: 'fit-content', maxWidth: '100%' }}>
       {TABS.map(tab => {
         const active = tab.href === '/admin/archive'
           ? ARCHIVE_PATHS.some(p => pathname.startsWith(p))
@@ -38,17 +38,17 @@ export default function AdminNav() {
           <Link
             key={tab.href}
             href={tab.href}
-            className="mono"
             style={{
-              fontSize: 12,
-              textTransform: 'lowercase',
+              fontSize: 13,
+              fontWeight: active ? 600 : 500,
+              letterSpacing: '-.01em',
               textDecoration: 'none',
-              padding: '8px 15px',
-              border: 'none',
-              borderRadius: 999,
-              color: active ? '#FFFEFA' : 'var(--ink)',
-              background: active ? 'var(--ink)' : 'var(--paper)',
-              boxShadow: 'var(--shadow)',
+              padding: '7px 14px',
+              borderRadius: 10,
+              color: 'var(--ink)',
+              background: active ? '#fff' : 'transparent',
+              boxShadow: active ? '0 1px 3px rgba(0,0,0,.12)' : 'none',
+              transition: 'background .2s',
             }}
           >
             {tab.label}

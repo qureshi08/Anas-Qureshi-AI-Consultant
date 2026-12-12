@@ -84,7 +84,7 @@ export default async function WhatsappColdPage({ searchParams }) {
             {rows.map(l => {
               const formId = `wa-lead-${l.id}`;
               return (
-                <tr key={l.id} style={{ borderBottom: '1px dashed rgba(26,18,5,0.15)', verticalAlign: 'top' }}>
+                <tr key={l.id} style={{ borderBottom: '1px solid rgba(0,0,0,.08)', verticalAlign: 'top' }}>
                   <td style={{ padding: '10px 12px' }}>
                     <input type="hidden" name="id" value={l.id} form={formId} />
                     <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17, color: 'var(--ink)' }}>{l.company}</div>

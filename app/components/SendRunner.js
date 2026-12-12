@@ -149,7 +149,7 @@ export default function SendRunner({ campaignId, pendingCount, defaultDelay = 30
       )}
 
       {log.length > 0 && (
-        <div style={{ marginTop: 14, maxHeight: 220, overflowY: 'auto', borderTop: '1.5px dashed rgba(26,18,5,0.15)', paddingTop: 10 }}>
+        <div style={{ marginTop: 14, maxHeight: 220, overflowY: 'auto', borderTop: '1px solid rgba(0,0,0,.08)', paddingTop: 10 }}>
           {log.map((l, i) => (
             <div key={i} className="mono" style={{ fontSize: 11, color: kindColor[l.kind], padding: '2px 0' }}>
               {l.at} &middot; {l.line}

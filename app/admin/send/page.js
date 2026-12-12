@@ -173,7 +173,7 @@ export default async function SendQueuePage({ searchParams }) {
                   className="mono"
                   style={{
                     fontSize: 10, textTransform: 'uppercase', letterSpacing: '.06em', textDecoration: 'none',
-                    padding: '5px 11px', border: '1.5px dashed rgba(26,18,5,0.35)', borderRadius: 6,
+                    padding: '5px 11px', border: '1px solid #d2d2d7', borderRadius: 6,
                     color: String(c.id) === String(campaignId) ? 'var(--paper)' : 'var(--ink3)',
                     background: String(c.id) === String(campaignId) ? 'var(--ink3)' : 'transparent',
                   }}
@@ -260,7 +260,7 @@ export default async function SendQueuePage({ searchParams }) {
             </div>
 
             {stepStats.length > 0 && (
-              <div style={{ borderTop: '1.5px dashed rgba(26,18,5,0.15)', paddingTop: 14 }}>
+              <div style={{ borderTop: '1px solid rgba(0,0,0,.08)', paddingTop: 14 }}>
                 <div className="mono" style={{ fontSize: 10, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 10 }}>
                   Reply rate by step
                 </div>
@@ -315,7 +315,7 @@ export default async function SendQueuePage({ searchParams }) {
                     const leadStatus = lead.status || '—';
                     const canReply = ['replied', 'booked'].includes(leadStatus);
                     return (
-                      <tr key={l.id} style={{ borderBottom: '1px dashed rgba(26,18,5,0.15)', verticalAlign: 'top' }}>
+                      <tr key={l.id} style={{ borderBottom: '1px solid rgba(0,0,0,.08)', verticalAlign: 'top' }}>
                         <td style={{ padding: '9px 12px' }}>{[lead.first_name, lead.last_name].filter(Boolean).join(' ') || '—'}</td>
                         <td className="mono" style={{ padding: '9px 12px', fontSize: 12 }}>{lead.email || '—'}</td>
                         <td style={{ padding: '9px 12px', color: 'var(--ink3)' }}>{lead.company || '—'}</td>

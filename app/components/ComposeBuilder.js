@@ -214,7 +214,7 @@ export default function ComposeBuilder({ campaigns, initialCampaignId, steps, sa
                   style={{
                     fontSize: 10, textTransform: 'uppercase', letterSpacing: '.06em',
                     padding: '6px 12px', borderRadius: 6, cursor: 'pointer',
-                    border: '2px dashed var(--ink3)', background: 'transparent', color: 'var(--ink3)',
+                    border: '1px dashed #c7c7cc', background: 'transparent', color: 'var(--ink3)',
                   }}
                 >
                   + Follow-up
@@ -294,7 +294,7 @@ export default function ComposeBuilder({ campaigns, initialCampaignId, steps, sa
                   {sampleLead ? `as ${sampleLead.email}` : 'no leads yet'}
                 </span>
               </div>
-              <div style={{ fontWeight: 'bold', color: 'var(--ink)', marginTop: 10, paddingBottom: 8, borderBottom: '1.5px dashed rgba(26,18,5,0.2)' }}>
+              <div style={{ fontWeight: 'bold', color: 'var(--ink)', marginTop: 10, paddingBottom: 8, borderBottom: '1px solid rgba(0,0,0,.08)' }}>
                 {renderPreview(step.subject, sampleLead) || <span style={{ color: 'var(--ink3)' }}>Subject appears here</span>}
               </div>
               <div style={{ whiteSpace: 'pre-wrap', fontSize: 14, color: 'var(--ink2)', marginTop: 10, lineHeight: 1.5 }}>

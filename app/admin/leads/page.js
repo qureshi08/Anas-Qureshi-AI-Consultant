@@ -100,7 +100,7 @@ export default async function LeadsPage({ searchParams }) {
                   className="mono"
                   style={{
                     fontSize: 10, textTransform: 'uppercase', letterSpacing: '.06em', textDecoration: 'none',
-                    padding: '5px 11px', border: '1.5px dashed rgba(26,18,5,0.35)', borderRadius: 6,
+                    padding: '5px 11px', border: '1px solid #d2d2d7', borderRadius: 6,
                     color: String(c.id) === String(campaignId) ? 'var(--paper)' : 'var(--ink3)',
                     background: String(c.id) === String(campaignId) ? 'var(--ink3)' : 'transparent',
                   }}
@@ -184,7 +184,7 @@ export default async function LeadsPage({ searchParams }) {
             </div>
 
             {/* Paste */}
-            <div style={{ marginTop: 18, borderTop: '1.5px dashed rgba(26,18,5,0.15)', paddingTop: 14 }}>
+            <div style={{ marginTop: 18, borderTop: '1px solid rgba(0,0,0,.08)', paddingTop: 14 }}>
               <p className="mono" style={{ fontSize: 10, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 6 }}>
                 Or paste a quick list
               </p>
@@ -196,7 +196,7 @@ export default async function LeadsPage({ searchParams }) {
             </div>
 
             {/* Single */}
-            <div style={{ marginTop: 18, borderTop: '1.5px dashed rgba(26,18,5,0.15)', paddingTop: 14 }}>
+            <div style={{ marginTop: 18, borderTop: '1px solid rgba(0,0,0,.08)', paddingTop: 14 }}>
               <p className="mono" style={{ fontSize: 10, color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 8 }}>
                 Or add one by hand
               </p>
@@ -244,7 +244,7 @@ export default async function LeadsPage({ searchParams }) {
                       const initials = ((l.first_name?.[0] || '') + (l.last_name?.[0] || '')).toUpperCase() || '?';
                       const statusFormId = `lead-status-${l.id}`;
                       return (
-                        <tr key={l.id} style={{ borderBottom: '1px dashed rgba(26,18,5,0.15)', verticalAlign: 'top' }}>
+                        <tr key={l.id} style={{ borderBottom: '1px solid rgba(0,0,0,.08)', verticalAlign: 'top' }}>
                           <td style={{ padding: '9px 12px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <div style={{

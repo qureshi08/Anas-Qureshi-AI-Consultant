@@ -135,7 +135,7 @@ export default async function JobsPage({ searchParams }) {
         <summary className="mono" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '.08em', cursor: 'pointer' }}>Standard form answers (copy, never retype)</summary>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 8, marginTop: 10 }}>
           {answers.map(([label, value]) => (
-            <div key={label} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, borderBottom: '1px dashed rgba(26,18,5,0.15)', paddingBottom: 6 }}>
+            <div key={label} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, borderBottom: '1px solid rgba(0,0,0,.08)', paddingBottom: 6 }}>
               <div style={{ flex: 1 }}>
                 <div className="mono" style={{ fontSize: 10, textTransform: 'uppercase', color: 'var(--ink3)' }}>{label}</div>
                 <div style={{ color: /NOT SET|not set/.test(value) ? 'var(--brick)' : 'var(--ink)' }}>{value}</div>
@@ -186,7 +186,7 @@ export default async function JobsPage({ searchParams }) {
           <tbody>
             {rows.map(j => {
               return (
-                <tr key={j.id} style={{ borderBottom: '1px dashed rgba(26,18,5,0.15)', verticalAlign: 'top' }}>
+                <tr key={j.id} style={{ borderBottom: '1px solid rgba(0,0,0,.08)', verticalAlign: 'top' }}>
                   <td style={{ padding: '12px 12px' }}>
                     <a href={`/admin/jobs/${j.id}`} style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17, color: 'var(--ink)', textDecoration: 'none' }}>{j.title}</a>
                     <div style={{ fontSize: 13, marginTop: 2 }}>{j.company}</div>

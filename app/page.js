@@ -1,49 +1,50 @@
 import ChatWidget from './components/ChatWidget';
+import Reveal from './components/Reveal';
 
-// Job search page (2026-10-29, Anas: "this page still has the WhatsApp pitch, too much detail, make it
-// so I can get a job"). Hiring managers land here from the resume, so it says who he is, five proofs
-// and how to reach him. Every fact comes from Jobs/resume/resume_source.md.
-// Style: Paper & Punch, Guidelines/brand/BRAND.md (2026-11-09).
+// Job search page (2026-10-29): hiring managers land here from the resume, so it says who he is,
+// five proofs and how to reach him. Every fact comes from Jobs/resume/resume_source.md.
+// Look: Apple product page (2026-12-12, Anas): frosted nav, huge centred type, bento tiles,
+// a dark showcase section, quiet footer. Styles live in the <style> block at the bottom.
 const WORK = [
   {
-    area: 'banking · credit risk',
-    metric: '6 weeks → 48 hours',
-    title: 'IFRS 9 credit loss product, built from bank automation',
+    area: 'Banking · credit risk',
+    from: '6 weeks', to: '48 hours',
+    title: 'IFRS 9 credit loss product, built from bank automation.',
     line: 'Automated 20+ Excel credit risk models for ZTBL, a development bank, in Python and SQL, then started the ECL Calculator, now on Microsoft AppSource with a methodology co developed with KPMG.',
     stack: ['Python', 'SQL', 'Docker'],
-    color: 'var(--brick)',
+    tone: 'dark',
   },
   {
-    area: 'retail · uae and ksa',
-    metric: '7 days → 2 hours',
-    title: 'Monthly retail reporting for PepsiCo',
+    area: 'Retail · UAE and KSA',
+    from: '7 days', to: '2 hours',
+    title: 'Monthly retail reporting for PepsiCo.',
     line: 'One pipeline across 13 retailers with AI assisted SKU matching, automated refresh and validation, and Tableau dashboards.',
     stack: ['Python', 'Gemini', 'Tableau'],
-    color: 'var(--forest)',
+    tone: 'light',
   },
   {
-    area: 'ai agents · pilot',
-    metric: '20 / 20',
-    title: 'Text to SQL agent on a self hosted model',
+    area: 'AI agents · pilot',
+    big: '20 / 20',
+    title: 'Text to SQL agent on a self hosted model.',
     line: 'Plain language questions become SQL on credit loss data, read only through an MCP server, each bank isolated, every query audited. A pilot on synthetic data.',
     stack: ['MCP', 'SQL Server', 'Local LLM'],
-    color: 'var(--brick)',
+    tone: 'light',
   },
   {
-    area: 'hiring · in production',
-    metric: 'Gemini + vision',
-    title: 'AI recruitment portal',
+    area: 'Hiring · in production',
+    big: 'Gemini + vision',
+    title: 'AI recruitment portal.',
     line: 'Screens resumes with Gemini, including image only PDFs, with role based access for four roles, Microsoft sign in and audit logs.',
     stack: ['Next.js', 'Supabase', 'Gemini API'],
-    color: 'var(--forest)',
+    tone: 'light',
   },
   {
-    area: 'tax compliance · saudi arabia',
-    metric: '6 / 6 APIs',
-    title: 'ZATCA e-invoicing gateway',
+    area: 'Tax compliance · Saudi Arabia',
+    big: '6 / 6 APIs',
+    title: 'ZATCA e-invoicing gateway.',
     line: 'Connects accounting software (Odoo and Zoho) to ZATCA Phase 2: signed invoices, hash chaining, clearance and reporting, multi tenant.',
     stack: ['TypeScript', 'Next.js', 'Odoo', 'Zoho'],
-    color: 'var(--brick)',
+    tone: 'wide',
   },
 ];
 
@@ -54,137 +55,163 @@ const LINKS = {
   resume: '/resume.pdf',
 };
 
-const hud = { display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px', fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ink3)', marginBottom: 18 };
-const h2 = { fontFamily: 'var(--font-hand)', fontWeight: 700, fontSize: 'clamp(34px, 5vw, 50px)', color: 'var(--ink)', lineHeight: 1.05 };
-const ghost = {
-  fontFamily: 'var(--font-body)', fontWeight: 400, fontSize: 18, color: 'var(--ink)', background: 'var(--paper)',
-  border: '2.5px solid var(--ink)', borderRadius: 8, padding: '10px 20px', textDecoration: 'none', boxShadow: 'var(--shadow)',
-};
-const navLink = { fontSize: 12, color: 'rgba(255,253,245,.8)', textDecoration: 'none', whiteSpace: 'nowrap' };
-
-function Hud({ n, name, right, rightColor = 'var(--brick)' }) {
+function Tile({ w, i }) {
   return (
-    <div style={hud}>
-      <span>{n} · {name}</span>
-      {right && <span style={{ color: rightColor, textTransform: 'uppercase', letterSpacing: '.04em' }}>{right}</span>}
-    </div>
-  );
-}
-
-function WorkCard({ w }) {
-  return (
-    <div className="card" style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 10, padding: 24 }}>
-      <div className="tag">{w.area}</div>
-      <div style={{ fontFamily: 'var(--font-hand)', fontWeight: 700, fontSize: 40, color: w.color, lineHeight: 1 }}>{w.metric}</div>
-      <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 20, color: 'var(--ink)', lineHeight: 1.2 }}>{w.title}</h3>
-      <p style={{ fontSize: 16, color: 'var(--ink2)', lineHeight: 1.55 }}>{w.line}</p>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 'auto', paddingTop: 4 }}>
-        {w.stack.map((s) => <span key={s} className="chip">{s}</span>)}
-      </div>
-    </div>
+    <Reveal delay={(i % 2) * 90} className={`tile ${w.tone}`}>
+      <div className="t-area">{w.area}</div>
+      {w.from
+        ? <div className="t-big"><span className="t-from">{w.from}</span><span className="t-arrow">→</span><span className="grad">{w.to}</span></div>
+        : <div className="t-big"><span className="grad">{w.big}</span></div>}
+      <h3>{w.title}</h3>
+      <p>{w.line}</p>
+      <div className="t-stack">{w.stack.map(s => <span key={s}>{s}</span>)}</div>
+    </Reveal>
   );
 }
 
 export default function Home() {
   return (
-    <main>
-      {/* NAV */}
-      <nav style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, height: 56,
-        background: 'var(--ink)',
-        borderBottom: '2px solid rgba(255,253,245,.12)', display: 'flex', alignItems: 'center',
-        justifyContent: 'space-between', padding: '0 max(16px, 4vw)',
-      }}>
-        <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 700, fontSize: 28, color: '#FFFDF5' }}>
-          Anas<span style={{ color: 'var(--brick-mid)' }}>.</span>Qureshi
-        </span>
-        <div className="mono nav-links" style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          <a href="#work" style={navLink}>work</a>
-          <a href="#assistant" style={navLink}>ask ai</a>
-          <a href={LINKS.resume} style={navLink}>resume</a>
-          <a href="#contact" style={navLink}>contact</a>
+    <main className="home">
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+
+      <nav className="nav glass">
+        <div className="nav-in">
+          <a href="#top" className="brand">Anas Qureshi</a>
+          <div className="nav-links">
+            <a href="#work">Work</a>
+            <a href="#assistant">Ask AI</a>
+            <a href="#contact">Contact</a>
+            <a href={LINKS.resume} className="nav-cta">Resume</a>
+          </div>
         </div>
       </nav>
 
-      {/* HERO */}
-      <section style={{ minHeight: '82vh', display: 'flex', alignItems: 'center', padding: '110px max(16px, 5vw) 64px', background: 'var(--ink)', backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(255,253,245,.05) 31px, rgba(255,253,245,.05) 32px)', borderBottom: '4px solid var(--ink)', position: 'relative', zIndex: 1 }}>
-        <div style={{ maxWidth: 920, margin: '0 auto', width: '100%' }}>
-          <div style={{ width: 128, height: 128, borderRadius: '50%', border: '3px dashed var(--brick)', padding: 6, marginBottom: 22 }}>
-            <img src="/anas-photo.jpg" alt="Anas Qureshi" width="110" height="110" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover', display: 'block', border: '2.5px solid var(--ink)' }} />
-          </div>
-          <div style={{ ...hud, color: 'rgba(255,253,245,.6)' }}><span style={{ border: '2px solid rgba(255,253,245,.75)', color: '#FFFDF5', borderRadius: 20, padding: '3px 12px' }}>AI Implementation Engineer</span><span style={{ color: 'var(--brick-mid)' }}>open to roles in saudi arabia</span></div>
-          <h1 style={{ fontFamily: 'var(--font-hand)', fontWeight: 700, fontSize: 'clamp(40px, 7vw, 74px)', color: '#FFFDF5', lineHeight: 1.02, marginBottom: 22 }}>
-            I add AI to finance, tax and retail software, and make it work on <span className="em" style={{ color: 'var(--brick-mid)' }}>real company data.</span>
+      <header id="top" className="hero">
+        <Reveal>
+          <img src="/anas-photo.jpg" alt="Anas Qureshi" width="104" height="104" className="me" />
+          <div className="eyebrow">AI Implementation Engineer</div>
+          <h1>
+            I add AI to finance, tax and retail software, and make it work on <span className="grad">real company data.</span>
           </h1>
-          <p style={{ fontSize: 19, color: 'rgba(255,253,245,.82)', maxWidth: 640, lineHeight: 1.6, marginBottom: 24 }}>
-            AI Implementation Engineer at Convergent Business Technologies since 2024, building LLM integrations, agents
-            and data pipelines for banking, retail and tax compliance work in Saudi Arabia, the UAE and Pakistan.
-            Based in Islamabad and ready to relocate to Riyadh.
+          <p className="lede">
+            At Convergent Business Technologies since 2024, building LLM integrations, agents and data pipelines for
+            banking, retail and tax compliance work in Saudi Arabia, the UAE and Pakistan. Based in Islamabad and
+            ready to relocate to Riyadh.
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 28 }}>
-            {SKILLS.map((t) => <span key={t} className="chip" style={{ color: '#FFFDF5', borderColor: 'rgba(255,253,245,.6)' }}>{t}</span>)}
+          <div className="ctas">
+            <a href={LINKS.resume} className="btn">Download resume</a>
+            <a href={LINKS.email} className="link">Email me</a>
+            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="link">LinkedIn</a>
           </div>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <a href={LINKS.resume} className="btn" style={{ borderColor: '#FFFDF5', boxShadow: '4px 4px 0 #FFFDF5' }}>Download resume</a>
-            <a href={LINKS.email} style={{ ...ghost, boxShadow: '4px 4px 0 var(--brick)' }}>Email me</a>
-            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" style={{ ...ghost, boxShadow: '4px 4px 0 var(--brick)' }}>LinkedIn</a>
-          </div>
+        </Reveal>
+        <Reveal delay={150} className="skills">
+          {SKILLS.map(s => <span key={s}>{s}</span>)}
+        </Reveal>
+      </header>
+
+      <section id="work" className="work">
+        <Reveal className="sec-head">
+          <h2>Systems I built.</h2>
+          <p>Five products and pipelines running on real banking, retail and tax data.</p>
+        </Reveal>
+        <div className="bento">
+          {WORK.map((w, i) => <Tile key={w.title} w={w} i={i} />)}
         </div>
       </section>
 
-      {/* WORK */}
-      <section id="work" style={{ padding: '48px max(16px, 5vw) 64px' }}>
-        <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-          <Hud n="01" name="selected work" right={`${WORK.length} systems`} />
-          <h2 style={{ ...h2, margin: '0 0 28px' }}>
-            Systems I <span className="em">built.</span>
-          </h2>
-          <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
-            {WORK.map((w) => <WorkCard key={w.title} w={w} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* ASSISTANT */}
-      <section id="assistant" style={{ padding: '48px max(16px, 5vw) 64px' }}>
-        <div style={{ maxWidth: 1140, margin: '0 auto', display: 'flex', gap: 48, alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 380px' }}>
-            <Hud n="02" name="ask my assistant" right="live" rightColor="var(--forest)" />
-            <h2 style={{ ...h2, fontSize: 'clamp(26px, 3.4vw, 34px)', margin: '0 0 14px' }}>
-              Questions about my <span className="em">work?</span>
-            </h2>
-            <p style={{ fontSize: 16, color: 'var(--ink2)', lineHeight: 1.6 }}>
-              I built this assistant. Ask it about any project, my stack or my availability. It answers from my real record.
-            </p>
-          </div>
-          <div style={{ flex: '1 1 420px', maxWidth: 540, width: '100%' }}>
+      <section id="assistant" className="ask">
+        <div className="ask-in">
+          <Reveal className="ask-copy">
+            <div className="eyebrow dark">Live</div>
+            <h2>Ask my assistant.</h2>
+            <p>I built it. Ask about any project, my stack or my availability. It answers from my real record.</p>
+          </Reveal>
+          <Reveal delay={120} className="ask-box">
             <ChatWidget />
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* CONTACT / FOOTER */}
-      <footer id="contact" style={{ background: 'var(--dark)', padding: '48px max(16px, 5vw) 28px', marginTop: 32 }}>
-        <div style={{ maxWidth: 1140, margin: '0 auto' }}>
-          <div style={{ ...hud, color: 'rgba(255,254,250,.5)' }}><span>03 · contact</span></div>
-          <h2 style={{ ...h2, color: '#FFFEFA', fontSize: 'clamp(26px, 3.6vw, 36px)', marginBottom: 18 }}>
-            Hiring for AI integration in <span className="em" style={{ color: 'var(--brick-mid)' }}>Saudi Arabia?</span>
-          </h2>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 32 }}>
-            <a href={LINKS.email} className="btn">muhammadanasq@gmail.com</a>
-            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" style={{ ...ghost, background: 'transparent', color: '#FFFDF5', border: '2.5px solid #FFFDF5', boxShadow: '4px 4px 0 var(--brick)' }}>LinkedIn</a>
-            <a href={LINKS.resume} style={{ ...ghost, background: 'transparent', color: '#FFFDF5', border: '2.5px solid #FFFDF5', boxShadow: '4px 4px 0 var(--brick)' }}>Resume (PDF)</a>
+      <section id="contact" className="contact">
+        <Reveal>
+          <h2>Hiring for AI integration<br />in <span className="grad">Saudi Arabia?</span></h2>
+          <p>I can start with one month's notice and relocate to Riyadh.</p>
+          <div className="ctas">
+            <a href={LINKS.email} className="btn">Email me</a>
+            <a href={LINKS.resume} className="btn ghost">Resume (PDF)</a>
+            <a href={LINKS.linkedin} target="_blank" rel="noreferrer" className="link">LinkedIn</a>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingTop: 20, borderTop: '1px solid rgba(255,254,250,0.12)' }}>
-            <span style={{ fontFamily: 'var(--font-hand)', fontWeight: 700, fontSize: 26, color: '#FFFEFA' }}>
-              Anas<span style={{ color: 'var(--brick-mid)' }}>.</span>Qureshi
-            </span>
-            <span className="mono" style={{ fontSize: 11, color: 'rgba(255,254,250,0.4)' }}>
-              © 2026 Anas Qureshi · AI Implementation Engineer
-            </span>
-          </div>
+        </Reveal>
+      </section>
+
+      <footer className="foot">
+        <div className="foot-in">
+          <span>© 2026 Anas Qureshi. AI Implementation Engineer.</span>
+          <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
         </div>
       </footer>
     </main>
   );
 }
+
+const CSS = `
+.home{background:#fff}
+.nav{position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(0,0,0,.08)}
+.nav-in{max-width:1024px;margin:0 auto;height:52px;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:19px;font-weight:600;letter-spacing:-.02em;text-decoration:none;color:#1d1d1f}
+.nav-links{display:flex;align-items:center;gap:26px}
+.nav-links a{font-size:13px;color:#1d1d1f;opacity:.8;text-decoration:none;letter-spacing:-.01em;transition:opacity .2s}
+.nav-links a:hover{opacity:1}
+.nav-links .nav-cta{opacity:1;background:#0071e3;color:#fff;padding:5px 13px;border-radius:980px;font-size:12.5px}
+@media(max-width:560px){.nav-links{gap:16px}.nav-links a:nth-child(-n+2){display:none}}
+
+.hero{text-align:center;padding:84px 22px 72px;max-width:980px;margin:0 auto}
+.me{width:104px;height:104px;border-radius:50%;object-fit:cover;margin-bottom:22px;box-shadow:0 12px 40px rgba(0,0,0,.14)}
+.eyebrow{font-size:21px;font-weight:600;color:#6e6e73;letter-spacing:-.02em;margin-bottom:12px}
+.eyebrow.dark{color:#86868b;font-size:17px}
+.hero h1{font-size:clamp(40px,7vw,80px);font-weight:700;letter-spacing:-.045em;line-height:1.04;margin-bottom:24px}
+.lede{font-size:clamp(19px,2.2vw,23px);line-height:1.42;color:#6e6e73;max-width:760px;margin:0 auto 32px;letter-spacing:-.02em}
+.ctas{display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap}
+.ctas .link{font-size:19px}
+.hero .btn{font-size:17px;padding:12px 24px}
+.skills{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:48px}
+.skills span{font-size:14px;color:#1d1d1f;background:#f5f5f7;border-radius:980px;padding:7px 15px;letter-spacing:-.01em}
+
+.work{background:#f5f5f7;padding:96px 22px}
+.sec-head{text-align:center;max-width:760px;margin:0 auto 48px}
+.sec-head h2,.ask h2,.contact h2{font-size:clamp(36px,5.5vw,64px);font-weight:700;letter-spacing:-.04em;line-height:1.06;margin-bottom:14px}
+.sec-head p{font-size:21px;color:#6e6e73;letter-spacing:-.02em}
+.bento{max-width:1024px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.tile{background:#fff;border-radius:28px;padding:38px 36px 34px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:transform .5s cubic-bezier(.25,.1,.25,1),box-shadow .5s cubic-bezier(.25,.1,.25,1)}
+.tile:hover{transform:translateY(-4px) scale(1.005);box-shadow:0 20px 50px rgba(0,0,0,.09)}
+.tile.dark{background:#000;color:#f5f5f7}
+.tile.dark h3{color:#f5f5f7}.tile.dark p{color:#a1a1a6}.tile.dark .t-area{color:#86868b}.tile.dark .t-from{color:#6e6e73}
+.tile.dark .t-stack span{background:#1d1d1f;color:#f5f5f7}
+.tile.wide{grid-column:1 / -1}
+.t-area{font-size:14px;font-weight:600;color:#6e6e73;letter-spacing:-.01em}
+.t-big{font-size:clamp(34px,4.4vw,52px);font-weight:700;letter-spacing:-.045em;line-height:1.05;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;margin:2px 0 6px}
+.t-from{color:#86868b;text-decoration:line-through;text-decoration-thickness:2px}
+.t-arrow{color:#86868b;font-weight:400}
+.tile h3{font-size:24px;font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.tile p{font-size:17px;color:#6e6e73;line-height:1.47}
+.t-stack{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+.t-stack span{font-size:12px;font-weight:500;background:#f5f5f7;border-radius:980px;padding:5px 11px}
+@media(max-width:760px){.bento{grid-template-columns:1fr}.tile{padding:30px 24px 28px;border-radius:24px}}
+
+.grad{background:linear-gradient(90deg,#0071e3 0%,#7d4dff 50%,#e3366c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile.dark .grad,.ask .grad{background:linear-gradient(90deg,#2997ff,#a77bff 50%,#ff6b9a);-webkit-background-clip:text;background-clip:text}
+
+.ask{background:#000;color:#f5f5f7;padding:110px 22px}
+.ask-in{max-width:1024px;margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+.ask h2{color:#f5f5f7}
+.ask-copy p{font-size:21px;color:#a1a1a6;letter-spacing:-.02em;line-height:1.42}
+@media(max-width:860px){.ask-in{grid-template-columns:1fr;gap:32px}.ask{padding:80px 18px}}
+
+.contact{text-align:center;padding:110px 22px 100px;background:#fff}
+.contact p{font-size:21px;color:#6e6e73;margin-bottom:30px;letter-spacing:-.02em}
+.contact .btn{font-size:17px;padding:12px 24px}
+
+.foot{background:#f5f5f7;border-top:1px solid #d2d2d7}
+.foot-in{max-width:1024px;margin:0 auto;padding:18px 22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:#86868b}
+.foot a{color:#424245;text-decoration:none}.foot a:hover{text-decoration:underline}
+`;

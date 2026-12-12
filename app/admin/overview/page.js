@@ -165,14 +165,14 @@ export default async function AdminOverviewPage({ searchParams }) {
             </tr>
           </thead>
           <tbody>
-            <tr style={{ borderTop: '1.5px dashed rgba(26,18,5,0.15)' }}>
+            <tr style={{ borderTop: '1px solid rgba(0,0,0,.08)' }}>
               <td style={{ padding: '8px', fontFamily: 'var(--font-display)', fontSize: 16 }}>LinkedIn</td>
               <td style={{ padding: '8px' }}>{dmReached(DM_RANK.dm_sent)} DMed</td>
               <td style={{ padding: '8px' }}>{dmReplyRate ?? '—'}%</td>
               <td style={{ padding: '8px' }}>{dmCallRate ?? '—'}%</td>
               <td style={{ padding: '8px', color: wonCount > 0 ? 'var(--forest)' : 'var(--ink)' }}>{wonCount}</td>
             </tr>
-            <tr style={{ borderTop: '1.5px dashed rgba(26,18,5,0.15)' }}>
+            <tr style={{ borderTop: '1px solid rgba(0,0,0,.08)' }}>
               <td style={{ padding: '8px', fontFamily: 'var(--font-display)', fontSize: 16 }}>Email</td>
               <td style={{ padding: '8px' }}>{emailReached(EMAIL_RANK.sent)} sent</td>
               <td style={{ padding: '8px' }}>{emailReplyRate ?? '—'}%</td>

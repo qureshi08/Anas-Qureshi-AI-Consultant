@@ -135,7 +135,7 @@ export default async function JobKit({ params }) {
               <summary className="mono" style={{ fontSize: 10, textTransform: 'uppercase', cursor: 'pointer', color: 'var(--ink3)' }}>Standard fields (name, email, phone, salary, notice period)</summary>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 8, marginTop: 8 }}>
                 {answers.map(([l, v]) => (
-                  <div key={l} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, borderBottom: '1px dashed rgba(26,18,5,0.15)', paddingBottom: 6 }}>
+                  <div key={l} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, borderBottom: '1px solid rgba(0,0,0,.08)', paddingBottom: 6 }}>
                     <div style={{ flex: 1 }}>
                       <div className="mono" style={{ fontSize: 10, textTransform: 'uppercase', color: 'var(--ink3)' }}>{l}</div>
                       <div style={{ color: /not set|NOT SET/.test(v) ? 'var(--brick)' : 'var(--ink)' }}>{v}</div>

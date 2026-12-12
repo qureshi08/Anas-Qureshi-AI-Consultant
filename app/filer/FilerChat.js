@@ -1,7 +1,7 @@
 'use client';
-// /filer: the intake chat in the anas_qureshi.fin look. The green glow world with halftone dots
-// and yellow ink title lives in the header only; messages sit on a calm cream sheet so long
-// chats stay easy to read. History lives in Supabase; this browser only keeps the intake id.
+// /filer: the tax filing intake chat. Apple product feel (2026-12-12): frosted glass bars, a white sheet,
+// iMessage style bubbles, a calm intro, one accent (anas_qureshi.fin green). History lives in Supabase;
+// this browser only keeps the intake id so the person can close the page and come back.
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '../../lib/supabase/client';
 
@@ -13,13 +13,33 @@ async function api(path, body) {
   return r.json();
 }
 
-function Bubble({ m }) {
-  if (m.role === 'file') return <div className="row me"><div className="b file"><span className="fi">📄</span>{m.content}<span className="ok">✓ Sent</span></div></div>;
+const Icon = {
+  lock: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>,
+  chat: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z" /></svg>,
+  person: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>,
+  doc: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>,
+  plus: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>,
+  up: <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>,
+  again: <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>,
+  check: <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>,
+};
+
+function Bubble({ m, first }) {
+  if (m.role === 'file') {
+    return (
+      <div className="row me">
+        <div className="filecard">
+          <span className="fic">{Icon.doc}</span>
+          <span className="fname">{m.content}</span>
+          <span className="fok">Sent</span>
+        </div>
+      </div>
+    );
+  }
   const me = m.role === 'user';
   const ur = isUrdu(m.content);
   return (
-    <div className={`row ${me ? 'me' : 'bot'}`}>
-      {!me && <img src="/fin-dp.jpg" alt="" className="av" />}
+    <div className={`row ${me ? 'me' : 'bot'} ${first ? 'first' : ''}`}>
       <div className={`b ${me ? 'meb' : 'botb'} ${ur ? 'ur' : ''}`} dir={ur ? 'rtl' : 'ltr'}>{m.content}</div>
     </div>
   );
@@ -55,7 +75,7 @@ export default function FilerChat({ ig }) {
   // Grow the text box with what is typed, up to about five lines.
   useEffect(() => {
     const t = taRef.current; if (!t) return;
-    t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 130) + 'px';
+    t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 132) + 'px';
   }, [text]);
 
   function took(r) {
@@ -110,45 +130,53 @@ export default function FilerChat({ ig }) {
     <div className="app">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
-      <header className="hero">
-        <div className="dots" />
-        <span className="puff p1" /><span className="puff p2" />
-        <div className="top">
-          <img src="/fin-dp.jpg" alt="Anas Qureshi" className="dp" />
-          <div className="who">
-            <h1>Become a Filer</h1>
-            <div className="sub">with Anas Qureshi · <b>anas_qureshi.fin</b></div>
-          </div>
-          <button className="new" onClick={startOver} title="Start a new chat">↺</button>
+      <header className="bar glass">
+        <img src="/fin-dp.jpg" alt="" className="mini" />
+        <div className="ttl">
+          <b>Anas Qureshi</b>
+          <span>{done ? 'Details received' : busy ? 'Typing…' : 'Tax filing assistant'}</span>
         </div>
-        <div className="chips">
-          <span>👤 Anas reads every chat</span>
-          <span>🔒 Documents stay private</span>
-        </div>
-        <div className="prog" aria-label={`Details ${progress}% done`}>
-          <div className="bar"><i style={{ width: `${Math.max(progress, 4)}%` }} /></div>
-          <span>{done ? 'All done ✓' : `${progress}% done`}</span>
-        </div>
+        <button className="icon" onClick={startOver} aria-label="Start a new chat" title="Start a new chat">{Icon.again}</button>
+        <div className="track"><i style={{ width: `${done ? 100 : Math.max(progress, 3)}%` }} /></div>
       </header>
 
       <main className="sheet">
-        <div className="day">Your answers are saved as you go. You can close this page and come back.</div>
-        {msgs.map((m, i) => <Bubble key={i} m={m} />)}
-        {upl && <div className="row me"><div className="b file"><span className="fi">⏳</span>Uploading {upl}...</div></div>}
-        {busy && <div className="row bot"><img src="/fin-dp.jpg" alt="" className="av" /><div className="b botb typing"><i /><i /><i /></div></div>}
-        {done && <div className="donecard">✓ Details saved. Anas will message you on WhatsApp within 24 hours.<span dir="rtl">آپ کی تفصیلات محفوظ ہو گئی ہیں۔ انس 24 گھنٹے میں واٹس ایپ پر رابطہ کریں گے۔</span></div>}
-        <div ref={endRef} style={{ height: 4 }} />
+        <section className="intro">
+          <img src="/fin-dp.jpg" alt="Anas Qureshi" className="hero" />
+          <h1>Become a filer.</h1>
+          <p>Answer a few simple questions and add your documents. Anas prepares your return and wealth statement and files it with FBR.</p>
+          <ul>
+            <li><span>{Icon.chat}</span>Urdu, Roman Urdu or English</li>
+            <li><span>{Icon.lock}</span>Documents stay private</li>
+            <li><span>{Icon.person}</span>Anas reads every chat</li>
+          </ul>
+        </section>
+
+        <div className="stamp-time">Saved as you go. Close anytime and come back.</div>
+
+        {msgs.map((m, i) => <Bubble key={i} m={m} first={i === 0 || msgs[i - 1].role !== m.role} />)}
+        {upl && <div className="row me"><div className="filecard up"><span className="fic">{Icon.doc}</span><span className="fname">{upl}</span><span className="spin" /></div></div>}
+        {busy && <div className="row bot first"><div className="b botb typing"><i /><i /><i /></div></div>}
+        {done && (
+          <div className="done">
+            <div className="ring">{Icon.check}</div>
+            <h2>All set.</h2>
+            <p>Anas will message you on WhatsApp within 24 hours.</p>
+            <p className="ur" dir="rtl">انس 24 گھنٹے میں واٹس ایپ پر رابطہ کریں گے۔</p>
+          </div>
+        )}
+        <div ref={endRef} style={{ height: 6 }} />
       </main>
 
-      <footer className="dock">
-        <button type="button" className="attach" onClick={() => fileRef.current?.click()} disabled={!id || !!upl}>
-          <span>📎</span> Attach CNIC, salary slip or bank statement <small>PDF or photo</small>
-        </button>
+      <footer className="dock glass">
         <input ref={fileRef} type="file" multiple accept="application/pdf,image/*" hidden onChange={onFiles} />
-        <form className="bar" onSubmit={send}>
-          <textarea ref={taRef} dir="auto" rows={1} value={text} placeholder={id ? 'Type your answer... / جواب لکھیں' : 'Loading...'}
+        <button type="button" className="attach" onClick={() => fileRef.current?.click()} disabled={!id || !!upl}>
+          {Icon.plus}<span>Add CNIC, salary slip or bank statement</span>
+        </button>
+        <form className="composer" onSubmit={send}>
+          <textarea ref={taRef} dir="auto" rows={1} value={text} placeholder={id ? 'Message' : 'Loading…'}
             onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) send(e); }} disabled={!id} />
-          <button type="submit" className="send" disabled={!id || busy || !text.trim()} aria-label="Send">➤</button>
+          <button type="submit" className={`send ${text.trim() ? 'on' : ''}`} disabled={!id || busy || !text.trim()} aria-label="Send">{Icon.up}</button>
         </form>
       </footer>
     </div>
@@ -156,54 +184,66 @@ export default function FilerChat({ ig }) {
 }
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap');
-html,body{margin:0;background:#063d22}
-.app,.app *{box-sizing:border-box}
-.app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:600px;margin:0 auto;font-family:Inter,system-ui,sans-serif;color:#14281c;background:#fffaf0;box-shadow:0 0 60px rgba(0,0,0,.35)}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap');
+:root{--g:#1f8a4c;--g2:#e9f6ee}
+html,body{background:#fff}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:720px;margin:0 auto;background:#fff;color:#1d1d1f}
+@media(min-width:760px){.app{inset:24px auto;left:0;right:0;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.04);overflow:hidden}html,body{background:#f5f5f7}}
 
-.hero{position:relative;overflow:hidden;padding:14px 16px;color:#fff;
-  background:radial-gradient(ellipse at 30% 0%,#9af0be 0%,#3dbb74 28%,#13804a 62%,#0b5a32 100%)}
-.dots{position:absolute;inset:0;opacity:.16;background-image:radial-gradient(#063d22 1.2px,transparent 1.6px);background-size:9px 9px;pointer-events:none}
-.puff{position:absolute;border-radius:50%;border:3px solid #14281c;pointer-events:none}
-.p1{width:90px;height:90px;right:-24px;top:-30px;background:radial-gradient(circle at 35% 30%,#ffd66b,#d99a1e)}
-.p2{width:60px;height:60px;right:46px;top:-26px;background:radial-gradient(circle at 35% 30%,#ffd66b,#d99a1e)}
-.p3{width:54px;height:54px;right:-14px;bottom:-26px;background:radial-gradient(circle at 35% 30%,#a8ecc6,#4fb985)}
-.top{position:relative;display:flex;align-items:center;gap:12px}
-.dp{width:54px;height:54px;border-radius:50%;border:3px solid #14281c;background:#fff;object-fit:cover;box-shadow:0 3px 0 #14281c;flex:none}
-.who{flex:1;min-width:0}
-.who h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em;color:#ffd93b;-webkit-text-stroke:1.2px #14281c;paint-order:stroke fill;text-shadow:0 3px 0 #14281c;line-height:1.1}
-.sub{font-size:13px;color:#eafff2;margin-top:4px}
-.new{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;border:2px solid #14281c;background:#fffaf0;color:#14281c;font-size:18px;cursor:pointer;flex:none}
-.chips{position:relative;display:flex;gap:6px;flex-wrap:nowrap;margin-top:12px}
-.chips span{background:rgba(255,250,240,.95);color:#14281c;border:2px solid #14281c;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;white-space:nowrap}
-.prog{position:relative;display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;font-weight:700;color:#fff}
-.prog .bar{flex:1;height:10px;border-radius:99px;background:rgba(6,61,34,.55);border:2px solid #14281c;overflow:hidden}
-.prog .bar i{display:block;height:100%;background:#ffd93b;border-radius:99px;transition:width .6s ease}
+.bar{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px 12px;border-bottom:1px solid rgba(0,0,0,.06)}
+.mini{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#f5f5f7}
+.ttl{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.ttl b{font-size:16px;font-weight:600;letter-spacing:-.02em}
+.ttl span{font-size:12.5px;color:#86868b;letter-spacing:-.01em}
+.icon{width:34px;height:34px;border-radius:50%;border:0;background:#f2f2f7;color:#1d1d1f;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.icon:hover{background:#e8e8ed}
+.track{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent}
+.track i{display:block;height:100%;background:var(--g);border-radius:0 2px 2px 0;transition:width .8s cubic-bezier(.25,.1,.25,1)}
 
-.sheet{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.day{align-self:center;text-align:center;font-size:12px;color:#5b6b60;background:#f1ead9;border-radius:10px;padding:6px 12px;max-width:90%}
-.row{display:flex;align-items:flex-end;gap:8px}
+.sheet{flex:1;overflow-y:auto;padding:8px 16px 12px;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+.intro{text-align:center;padding:34px 8px 22px;animation:rise .9s cubic-bezier(.25,.1,.25,1) both}
+.hero{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 10px 30px rgba(31,138,76,.25);margin-bottom:18px}
+.intro h1{font-size:clamp(34px,8vw,48px);font-weight:700;letter-spacing:-.035em;line-height:1.05;margin-bottom:10px}
+.intro p{font-size:17px;color:#6e6e73;max-width:440px;margin:0 auto 22px;line-height:1.47}
+.intro ul{list-style:none;display:flex;justify-content:center;gap:4px}
+.intro li{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 1 112px;font-size:13px;color:#1d1d1f;line-height:1.3;font-weight:500}
+.intro li span{width:46px;height:46px;border-radius:14px;background:#f5f5f7;display:grid;place-items:center;color:var(--g)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+.stamp-time{align-self:center;font-size:12px;color:#86868b;margin:6px 0 14px;text-align:center}
+.row{display:flex;margin-top:3px;animation:pop .35s cubic-bezier(.25,.1,.25,1) both}
+.row.first{margin-top:12px}
 .row.me{justify-content:flex-end}
-.av{width:30px;height:30px;border-radius:50%;border:2px solid #14281c;object-fit:cover;flex:none;background:#fff}
-.b{max-width:80%;padding:12px 15px;border-radius:20px;font-size:16.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.botb{background:#fff;border:1.5px solid #e7dcc6;border-bottom-left-radius:6px;box-shadow:0 2px 6px rgba(20,40,28,.06)}
-.meb{background:#2e8b57;color:#fff;border-bottom-right-radius:6px}
-.b.ur{font-family:'Noto Nastaliq Urdu',serif;font-size:17px;line-height:2.15;padding:8px 15px 10px}
-.file{display:flex;align-items:center;gap:8px;background:#e3f5ea;border:1.5px solid #9fd9b6;font-size:14px;font-weight:600;border-bottom-right-radius:6px}
-.fi{font-size:18px}.ok{margin-left:6px;color:#2e8b57;font-size:12px;font-weight:700;white-space:nowrap}
-.typing{display:flex;gap:5px;padding:16px 18px}
-.typing i{width:8px;height:8px;border-radius:50%;background:#2e8b57;animation:bl 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes bl{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-.donecard{align-self:stretch;background:#2e8b57;color:#fff;border:2.5px solid #14281c;border-radius:16px;padding:14px;font-weight:600;line-height:1.6;text-align:center;box-shadow:0 3px 0 #14281c}
-.donecard span{display:block;font-family:'Noto Nastaliq Urdu',serif;font-weight:400;line-height:2.1;margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.b{max-width:78%;padding:10px 15px;border-radius:20px;font-size:17px;line-height:1.4;letter-spacing:-.022em;white-space:pre-wrap;overflow-wrap:anywhere}
+.botb{background:#e9e9eb;color:#1d1d1f}
+.meb{background:var(--g);color:#fff}
+.b.ur{font-family:'Noto Nastaliq Urdu',serif;font-size:17px;line-height:2.1;letter-spacing:0;padding:6px 16px 9px}
+.filecard{display:flex;align-items:center;gap:10px;max-width:78%;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.05)}
+.fic{width:34px;height:34px;border-radius:10px;background:var(--g2);color:var(--g);display:grid;place-items:center;flex:none}
+.fname{font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fok{font-size:12px;color:var(--g);font-weight:600;margin-left:auto;padding-left:6px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #d2d2d7;border-top-color:var(--g);animation:sp .8s linear infinite;margin-left:auto;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.typing{display:flex;gap:5px;padding:14px 16px}
+.typing i{width:8px;height:8px;border-radius:50%;background:#8e8e93;animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes bl{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.done{text-align:center;padding:28px 10px 10px;animation:rise .7s both}
+.ring{width:60px;height:60px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 10px 30px rgba(31,138,76,.3)}
+.done h2{font-size:28px;font-weight:700;letter-spacing:-.03em;margin-bottom:6px}
+.done p{font-size:16px;color:#6e6e73}
+.done p.ur{font-family:'Noto Nastaliq Urdu',serif;line-height:2.1;margin-top:2px}
 
-.dock{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#fffaf0;border-top:1.5px solid #e7dcc6}
-.attach{width:100%;display:flex;align-items:center;gap:8px;background:#fff6d0;border:1.5px dashed #d4ad45;color:#14281c;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:8px;text-align:left}
-.attach span{font-size:17px}.attach small{margin-left:auto;color:#8a7a4a;font-weight:500;white-space:nowrap}
-.attach:disabled{opacity:.5}
-.bar{display:flex;align-items:flex-end;gap:8px;background:#fff;border:2px solid #14281c;border-radius:24px;padding:5px 5px 5px 14px}
-.bar textarea{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.45;padding:8px 0;background:transparent;color:#14281c;max-height:130px}
-.send{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#2e8b57;color:#fff;font-size:18px;cursor:pointer}
-.send:disabled{background:#b9d3c3;cursor:default}
+.dock{padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(0,0,0,.06)}
+.attach{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--g);font-size:14px;font-weight:500;letter-spacing:-.01em;padding:2px 4px 8px;cursor:pointer}
+.attach:disabled{opacity:.4}
+.attach:hover span{text-decoration:underline}
+.composer{display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid #d2d2d7;border-radius:22px;padding:4px 4px 4px 16px;transition:border-color .2s,box-shadow .2s}
+.composer:focus-within{border-color:#a1a1a6}
+.composer textarea{flex:1;border:0;outline:0;box-shadow:none;resize:none;font-size:17px;line-height:1.35;padding:7px 0;background:transparent;max-height:132px;border-radius:0}
+.composer textarea:focus{box-shadow:none}
+.send{flex:none;width:32px;height:32px;margin:2px;border-radius:50%;border:0;background:#d2d2d7;color:#fff;display:grid;place-items:center;cursor:default;transition:background .2s,transform .2s}
+.send.on{background:var(--g);cursor:pointer}
+.send.on:active{transform:scale(.92)}
 `;

@@ -101,7 +101,7 @@ export default function MapView({ nodes, summary }) {
       </div>
       {summary.era !== 'current' && (
         <div style={{
-          border: '2.5px solid var(--brick)', background: 'var(--brick-fill, var(--paper2))',
+          border: '1px solid var(--brick)', background: 'var(--brick-fill, var(--paper2))',
           padding: '8px 14px', marginBottom: 20,
           fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--ink2)',
         }}>

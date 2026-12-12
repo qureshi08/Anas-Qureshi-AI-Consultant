@@ -30,12 +30,12 @@ function LoginForm() {
     <div style={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
     }}>
-      <div className="card" style={{ width: 380, maxWidth: '90vw', boxShadow: 'var(--shadow)' }}>
-        <div className="tag">AI Consultant · HQ</div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, letterSpacing: '-.02em', fontSize: '2.4rem', color: 'var(--ink)', lineHeight: 1, margin: '4px 0 6px' }}>
-          Admin login.
+      <div className="card" style={{ width: 400, maxWidth: '90vw', padding: '44px 36px 36px', borderRadius: 28, textAlign: 'center', boxShadow: 'var(--shadow-lg)' }}>
+        <img src="/anas-photo.jpg" alt="" width="64" height="64" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover', marginBottom: 18 }} />
+        <h1 style={{ fontWeight: 700, letterSpacing: '-.035em', fontSize: 32, color: 'var(--ink)', lineHeight: 1.1, margin: '0 0 8px' }}>
+          Sign in to HQ.
         </h1>
-        <p style={{ fontSize: 14, color: 'var(--ink3)', marginBottom: 20 }}>
+        <p style={{ fontSize: 17, color: 'var(--ink3)', marginBottom: 28 }}>
           One click, no password to remember.
         </p>
 
@@ -44,10 +44,10 @@ function LoginForm() {
           disabled={loading}
           style={{
             width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-            background: 'var(--paper)', color: 'var(--ink)',
-            border: '1px solid var(--line)', borderRadius: 8,
-            boxShadow: 'var(--shadow)', padding: '13px 20px',
-            fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 19,
+            background: 'var(--ink)', color: '#fff',
+            border: 0, borderRadius: 980,
+            padding: '14px 20px',
+            fontWeight: 500, fontSize: 17,
             cursor: loading ? 'wait' : 'pointer',
           }}
         >

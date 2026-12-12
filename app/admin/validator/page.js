@@ -111,7 +111,7 @@ export default async function ValidatorPage({ searchParams }) {
               )}
 
               {leads.length > 0 && (
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 14, borderTop: '1.5px dashed rgba(26,18,5,0.15)', paddingTop: 12 }}>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 14, borderTop: '1px solid rgba(0,0,0,.08)', paddingTop: 12 }}>
                   {buckets.map(([label, count, color]) => (
                     <div key={label} style={{ flex: '1 1 70px', textAlign: 'center' }}>
                       <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 22, color, lineHeight: 1 }}>{count}</div>

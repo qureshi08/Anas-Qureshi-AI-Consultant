@@ -25,7 +25,7 @@ export default async function AdminInboundPage() {
           </thead>
           <tbody>
             {list.map(i => (
-              <tr key={i.id} style={{ borderBottom: '1px dashed rgba(26,18,5,0.15)' }}>
+              <tr key={i.id} style={{ borderBottom: '1px solid rgba(0,0,0,.08)' }}>
                 <td style={{ padding: '10px 12px', fontWeight: 'bold', color: 'var(--ink)' }}>{i.email}</td>
                 <td style={{ padding: '10px 12px', color: 'var(--ink2)' }}>{i.task}</td>
                 <td className="mono" style={{ padding: '10px 12px', fontSize: 11, color: 'var(--ink3)', whiteSpace: 'nowrap' }}>

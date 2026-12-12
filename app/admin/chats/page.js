@@ -35,7 +35,7 @@ export default async function AdminChatsPage() {
               </div>
             )}
           </summary>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12, borderTop: '1.5px dashed rgba(26,18,5,0.15)', paddingTop: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12, borderTop: '1px solid rgba(0,0,0,.08)', paddingTop: 12 }}>
             {msgs.map(m => (
               <div key={m.id} style={{
                 alignSelf: m.role === 'user' ? 'flex-start' : 'flex-end', maxWidth: '85%',

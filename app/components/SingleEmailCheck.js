@@ -49,7 +49,7 @@ export default function SingleEmailCheck() {
       {error && <p className="mono" style={{ fontSize: 12, color: 'var(--brick)', marginTop: 10 }}>{error}</p>}
 
       {result && (
-        <div style={{ marginTop: 14, borderTop: '1.5px dashed rgba(26,18,5,0.15)', paddingTop: 12 }}>
+        <div style={{ marginTop: 14, borderTop: '1px solid rgba(0,0,0,.08)', paddingTop: 12 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 26, color: COLOR[result.status] || 'var(--ink3)' }}>
               {result.status}

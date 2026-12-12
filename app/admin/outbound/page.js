@@ -93,7 +93,7 @@ export default async function AdminOutboundPage({ searchParams }) {
               const formId = `prospect-${p.id}`;
               const { notes, draft, log } = parseNotes(p.notes);
               return (
-                <tr key={p.id} style={{ borderBottom: '1px dashed rgba(26,18,5,0.15)', verticalAlign: 'top' }}>
+                <tr key={p.id} style={{ borderBottom: '1px solid rgba(0,0,0,.08)', verticalAlign: 'top' }}>
                   <td style={{ padding: '10px 12px' }}>
                     <input type="hidden" name="id" value={p.id} form={formId} />
                     <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17, color: 'var(--ink)' }}>{p.company}</div>

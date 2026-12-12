@@ -13,11 +13,10 @@ export default function LogoutButton() {
         router.push('/login');
         router.refresh();
       }}
-      className="mono"
       style={{
-        background: 'transparent', border: '1px solid var(--line)', borderRadius: 8,
-        padding: '7px 14px', fontSize: 11, letterSpacing: '.1em', textTransform: 'uppercase',
-        cursor: 'pointer', color: 'var(--ink)',
+        background: 'rgba(0,0,0,.05)', border: 0, borderRadius: 980,
+        padding: '7px 15px', fontSize: 13, fontWeight: 500,
+        cursor: 'pointer', color: 'var(--accent)',
       }}
     >
       Log out

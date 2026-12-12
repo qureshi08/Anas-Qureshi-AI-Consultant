@@ -82,7 +82,7 @@ export default async function CampaignDetailPage({ params }) {
           {[0, 1, 2].map(i => {
             const step = stepList[i] || { subject_template: '', body_template: '', delay_days: 3 };
             return (
-              <div key={i} style={{ borderTop: i > 0 ? '1.5px dashed rgba(26,18,5,0.15)' : 'none', paddingTop: i > 0 ? 14 : 0, marginTop: i > 0 ? 14 : 0 }}>
+              <div key={i} style={{ borderTop: i > 0 ? '1px solid rgba(0,0,0,.08)' : 'none', paddingTop: i > 0 ? 14 : 0, marginTop: i > 0 ? 14 : 0 }}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', marginBottom: 8 }}>
                   <span className="mono" style={{ fontSize: 11, color: 'var(--ink)', textTransform: 'uppercase', letterSpacing: '.08em' }}>
                     Step {i + 1}{i === 0 ? ' (first touch)' : ''}
@@ -151,7 +151,7 @@ export default async function CampaignDetailPage({ params }) {
               {all.map(l => {
                 const v = VSTYLE[l.validation_status] || VSTYLE.unknown;
                 return (
-                  <tr key={l.id} style={{ borderBottom: '1px dashed rgba(26,18,5,0.15)' }}>
+                  <tr key={l.id} style={{ borderBottom: '1px solid rgba(0,0,0,.08)' }}>
                     <td style={{ padding: '9px 12px' }}>{l.first_name}</td>
                     <td style={{ padding: '9px 12px' }} className="mono">{l.email}</td>
                     <td style={{ padding: '9px 12px', color: 'var(--ink3)' }}>{l.company || '—'}</td>

@@ -83,69 +83,43 @@ export default function ChatWidget() {
     }
   }
 
+  function reset() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    setConvId(freshId());
+    setMessages([GREETING]);
+    setInput('');
+  }
+
   return (
-    // Tech reel style: a dark window card with the three dot title bar, like the terminals in the reels.
-    <div className="window" style={{ display: 'flex', flexDirection: 'column', height: 520, maxHeight: '72vh' }}>
-      <div className="window-bar" style={{ gap: 6, padding: '11px 14px' }}>
-        <i /><i /><i />
-        <span className="mono" style={{ fontSize: 12, color: 'rgba(255,254,250,.7)', marginLeft: 10 }}>anas · ai assistant</span>
-        <span className="mono" style={{ fontSize: 11, color: 'var(--forest2)', marginLeft: 8 }}>● live</span>
-        {messages.length > 1 && (
-          <button
-            onClick={() => {
-              try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-              setConvId(freshId());
-              setMessages([GREETING]);
-              setInput('');
-            }}
-            className="mono"
-            title="Start a new conversation"
-            style={{
-              marginLeft: 'auto', background: 'rgba(255,254,250,.08)', border: 'none',
-              borderRadius: 999, color: 'rgba(255,254,250,0.75)', fontSize: 11,
-              padding: '4px 10px', cursor: 'pointer',
-            }}
-          >
-            ↺ New chat
-          </button>
-        )}
+    // Apple style (2026-12-12): a Messages like panel, grey and blue bubbles, pill composer, round send arrow.
+    <div className="cw">
+      <style dangerouslySetInnerHTML={{ __html: CW_CSS }} />
+      <div className="cw-head">
+        <img src="/anas-photo.jpg" alt="" className="cw-av" />
+        <div className="cw-ttl"><b>Anas's assistant</b><span><i /> {loading ? 'Typing…' : 'Online'}</span></div>
+        {messages.length > 1 && <button className="cw-new" onClick={reset} title="Start a new conversation">New chat</button>}
       </div>
 
-      <div ref={scrollBoxRef} style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div ref={scrollBoxRef} className="cw-body">
         {messages.map((m, i) => (
-          <div key={i} style={{
-            alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '86%',
-            background: m.role === 'user' ? 'var(--brick)' : 'rgba(255,254,250,.07)',
-            borderRadius: 12, padding: '9px 12px',
-            fontSize: 14, color: '#FFFEFA', lineHeight: 1.45, whiteSpace: 'pre-wrap',
-          }}>
-            <Linkified text={m.content} />
-          </div>
+          <div key={i} className={`cw-b ${m.role === 'user' ? 'me' : 'bot'}`}><Linkified text={m.content} /></div>
         ))}
         {messages.length === 1 && !loading && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 2 }}>
-            {STARTERS.map((s) => (
-              <button key={s} onClick={() => sendText(s)} style={{
-                fontFamily: 'var(--font-body)', fontSize: 13, cursor: 'pointer',
-                background: 'transparent', color: 'var(--brick-mid)', border: '1px solid var(--brick-mid)',
-                borderRadius: 999, padding: '6px 13px',
-              }}>
-                {s}
-              </button>
-            ))}
+          <div className="cw-starters">
+            {STARTERS.map((s) => <button key={s} onClick={() => sendText(s)}>{s}</button>)}
           </div>
         )}
-        {loading && <div className="mono" style={{ alignSelf: 'flex-start', fontSize: 12, color: 'rgba(255,254,250,.55)' }}>typing…</div>}
+        {loading && <div className="cw-b bot cw-typing"><i /><i /><i /></div>}
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); sendText(input); }} style={{ padding: '12px 12px 8px', borderTop: '1px solid rgba(255,254,250,.1)' }}>
-        <div style={{ display: 'flex', gap: 8 }}>
+      <form onSubmit={(e) => { e.preventDefault(); sendText(input); }} className="cw-foot">
+        <div className="cw-comp">
           <textarea
             ref={inputRef}
             value={input}
             rows={1}
             maxLength={1000}
-            placeholder="Ask anything, or tell me a task…"
+            placeholder="Ask about Anas's work"
             onChange={e => {
               setInput(e.target.value);
               e.target.style.height = 'auto';
@@ -167,14 +141,47 @@ export default function ChatWidget() {
                 sendText(el.value);
               }
             }}
-            style={{ flex: 1, fontSize: 14, padding: '9px 12px', resize: 'none', lineHeight: 1.4, maxHeight: 110, overflowY: 'auto', background: 'rgba(255,254,250,.06)', color: '#FFFEFA', border: '1px solid rgba(255,254,250,.14)' }}
           />
-          <button type="submit" disabled={loading} style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14, background: 'var(--brick)', color: '#FFFEFA', border: 'none', borderRadius: 999, padding: '8px 18px', cursor: 'pointer' }}>Send</button>
+          <button type="submit" disabled={loading || !input.trim()} className={input.trim() ? 'on' : ''} aria-label="Send">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+          </button>
         </div>
-        <div className="mono" style={{ fontSize: 10, color: 'rgba(255,254,250,.45)', marginTop: 7 }}>
-          Enter sends · Ctrl+Enter new line · chats are saved so Anas can follow up · no card numbers or passwords
-        </div>
+        <div className="cw-note">Chats are saved so Anas can follow up. Please don't share card numbers or passwords.</div>
       </form>
     </div>
   );
 }
+
+const CW_CSS = `
+.cw{display:flex;flex-direction:column;height:560px;max-height:76vh;background:#fff;color:#1d1d1f;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.cw-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.07);background:rgba(251,251,253,.9)}
+.cw-av{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.cw-ttl{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.cw-ttl b{font-size:16px;font-weight:600;letter-spacing:-.02em}
+.cw-ttl span{font-size:12.5px;color:#86868b;display:flex;align-items:center;gap:5px}
+.cw-ttl i{width:7px;height:7px;border-radius:50%;background:#30d158;display:inline-block}
+.cw-new{border:0;background:#f2f2f7;color:#0071e3;font-size:13px;border-radius:980px;padding:6px 12px;cursor:pointer}
+.cw-new:hover{background:#e8e8ed}
+.cw-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px}
+.cw-b{max-width:82%;padding:9px 14px;border-radius:19px;font-size:16px;line-height:1.38;letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere;animation:cwpop .3s cubic-bezier(.25,.1,.25,1) both}
+.cw-b.bot{align-self:flex-start;background:#e9e9eb}
+.cw-b.me{align-self:flex-end;background:#0071e3;color:#fff}
+.cw-b.me a{color:#fff !important}
+.cw-b a{color:#0071e3 !important;font-weight:500 !important}
+@keyframes cwpop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cw-starters{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px}
+.cw-starters button{border:1px solid #d2d2d7;background:#fff;color:#0071e3;font-size:15px;letter-spacing:-.01em;border-radius:980px;padding:8px 15px;cursor:pointer;transition:background .2s,border-color .2s}
+.cw-starters button:hover{background:#f5f5f7;border-color:#0071e3}
+.cw-typing{display:flex;gap:5px;padding:13px 15px}
+.cw-typing i{width:7px;height:7px;border-radius:50%;background:#8e8e93;animation:cwbl 1.2s infinite}
+.cw-typing i:nth-child(2){animation-delay:.18s}.cw-typing i:nth-child(3){animation-delay:.36s}
+@keyframes cwbl{0%,60%,100%{opacity:.35}30%{opacity:1}}
+.cw-foot{padding:10px 12px 12px;border-top:1px solid rgba(0,0,0,.07)}
+.cw-comp{display:flex;align-items:flex-end;gap:6px;border:1px solid #d2d2d7;border-radius:22px;padding:4px 4px 4px 15px}
+.cw-comp:focus-within{border-color:#a1a1a6}
+.cw-comp textarea{flex:1;border:0;padding:7px 0;font-size:16px;line-height:1.35;resize:none;max-height:110px;background:transparent;border-radius:0}
+.cw-comp textarea:focus{box-shadow:none}
+.cw-comp button{flex:none;width:32px;height:32px;margin:2px;border-radius:50%;border:0;background:#d2d2d7;color:#fff;display:grid;place-items:center}
+.cw-comp button.on{background:#0071e3;cursor:pointer}
+.cw-note{font-size:11.5px;color:#86868b;margin:8px 4px 0;text-align:center}
+`;
