@@ -115,8 +115,8 @@ export async function POST(req) {
   const action = body.action;
 
   if (action === 'start') {
-    const ig = typeof body.ig === 'string' ? body.ig.replace(/[^\w.]/g, '').slice(0, 40) : null;
-    const { data, error } = await admin.from('filer_intakes').insert({ ig_handle: ig || null, data: ig ? { ig_handle: ig } : {} }).select('id').single();
+    // One link goes to everyone, so the Instagram handle is asked in the chat, never read from the link.
+    const { data, error } = await admin.from('filer_intakes').insert({ data: {} }).select('id').single();
     if (error) return Response.json({ error: 'could not start' }, { status: 500 });
     await admin.from('filer_messages').insert({ intake_id: data.id, role: 'assistant', content: FILER_WELCOME });
     return Response.json({ id: data.id, messages: [{ role: 'assistant', content: FILER_WELCOME }] });
