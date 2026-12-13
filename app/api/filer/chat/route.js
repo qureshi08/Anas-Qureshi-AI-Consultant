@@ -71,7 +71,7 @@ async function groq(models, messages, json) {
       if (r.status === 429) {
         last = j?.error?.message || 'rate limited';
         const wait = parseFloat((last.match(/try again in ([\d.]+)s/) || [])[1]);
-        if (wait && wait <= 4) { await sleep(wait * 1000 + 200); continue; }
+        if (wait && wait <= 14) { await sleep(wait * 1000 + 300); continue; }  // free tier: a short wait beats a failed reply
         break; // long wait: move to the next model
       }
       const txt = (j?.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
@@ -96,7 +96,7 @@ async function askReply(history, data) {
   const lastAsk = [...history].reverse().find(m => m.role === 'assistant')?.content || '';
   // Worked out in code so no item gets skipped: what is still missing, in the order to ask.
   const d = data || {};
-  const order = ['name', 'whatsapp', 'case_type', ...(/salar/i.test(d.case_type || '') ? ['employer_or_work'] : []), 'filed_before', 'income_annual', 'bank_accounts', 'property', 'ig_handle', 'documents_promised'];
+  const order = ['name', 'whatsapp', 'case_type', ...(/salar|naukri|job/i.test((d.case_type || '') + ' ' + lastUser) ? ['employer_or_work'] : []), 'filed_before', 'income_annual', 'bank_accounts', 'property', 'ig_handle', 'documents_promised'];
   const missing = order.filter(k => !d[k] && !(k === 'property' && d.vehicles));
   const reply = await groq(REPLY_MODELS, [
     { role: 'system', content: FILER_SYSTEM + `\n\n== ALREADY GATHERED BEFORE THEIR LATEST MESSAGE (never ask these again) ==\n${known}` },
@@ -104,7 +104,7 @@ async function askReply(history, data) {
     { role: 'system', content: `Your last question was: "${lastAsk.slice(-220)}". Their latest message "${lastUser.slice(0, 200)}" is most likely the answer to it. If it is a real answer, accept it in two or three words and ask the NEXT missing item; never ask the same item again. Still missing before their latest message, in order: ${missing.join(', ') || 'nothing, wrap up'} (documents_promised = ask them to attach documents or send them on WhatsApp). If it is a question, answer it first. If you do not clearly understand it or it does not fit the question, do not accept it: say you did not understand and ask the same question again, simpler, with an example. Language for THIS reply: ${scriptOf(scriptText)} Write only the message.` },
   ], false);
   return reply.replace(/^\s*(reply|assistant)\s*:\s*/i, '').replace(/^"|"$/g, '')
-    .replace(/\s+[\u2013\u2014]\s+/g, ', ').replace(/[\u2011\u2013\u2014]/g, ' ');  // no dashes in what the person reads
+    .replace(/\bmisal(\s+ke\s+taur\s+(pe|par))?\s*:?/gi, 'jaise ').replace(/\bchaliye\b/gi, 'chalain').replace(/\s+[\u2013\u2014]\s+/g, ', ').replace(/[\u2011\u2013\u2014]/g, ' ');  // no dashes in what the person reads
 }
 
 // Call 2: the facts in the latest message, as JSON. Runs at the same time as call 1.
