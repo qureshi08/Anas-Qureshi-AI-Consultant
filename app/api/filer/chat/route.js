@@ -87,6 +87,14 @@ async function groq(models, messages, json) {
 const asText = m => m.role === 'file' ? `[I attached a file: ${m.content}]` : m.content;
 
 // Call 1: the chat reply, plain text, in the person's language.
+// The summary is built from the saved fields, never written by a model: a model once named Anas as the taxpayer.
+const SUMMARY_LABELS = [['case_type', 'Case'], ['employer_or_work', 'Work'], ['city', 'City'], ['income_annual', 'Income'], ['filed_before', 'Filed before'], ['years_to_file', 'Years to file'], ['bank_accounts', 'Banks'], ['property', 'Property'], ['vehicles', 'Vehicles'], ['loans', 'Loans'], ['documents_promised', 'Documents promised']];
+function summaryOf(d) {
+  const lines = [`Name: ${d.name || '?'}`];
+  for (const [k, label] of SUMMARY_LABELS) if (d[k]) lines.push(`${label}: ${d[k]}`);
+  return lines.join('\n').slice(0, 2000);
+}
+
 async function askReply(history, data) {
   const known = Object.keys(data || {}).length ? JSON.stringify(data) : 'nothing yet';
   const users = history.filter(m => m.role === 'user').map(m => m.content || '');
@@ -166,7 +174,7 @@ export async function POST(req) {
     const data = mergeData(intake.data, out.data);
     const update = { data, updated_at: new Date().toISOString() };
     for (const k of ['name', 'whatsapp', 'ig_handle', 'case_type']) if (data[k] && typeof data[k] === 'string') update[k] = data[k].slice(0, 120);
-    if (out.complete === true && intake.status === 'in_progress') { update.status = 'complete'; if (out.summary) update.summary = String(out.summary).slice(0, 2000); }
+    if (out.complete === true && intake.status === 'in_progress') { update.status = 'complete'; update.summary = summaryOf(data); }
     await admin.from('filer_intakes').update(update).eq('id', id);
     await admin.from('filer_messages').insert({ intake_id: id, role: 'assistant', content: out.reply.slice(0, 4000) });
     const link = 'https://anas-qureshi-ai-consultant.vercel.app/admin/filer';
