@@ -19,7 +19,7 @@ async function notify(subject, text) {
   } catch (e) { console.error('notify failed:', e?.message); }
 }
 
-const STEPS = ['name', 'whatsapp', 'case_type', 'years_to_file', 'income_annual', 'bank_accounts', 'property', 'household_expense_monthly'];
+const STEPS = ['name', 'whatsapp', 'case_type', 'filed_before', 'income_annual', 'bank_accounts', 'property'];
 function progressOf(d) { return Math.round(100 * STEPS.filter(k => d && d[k]).length / STEPS.length); }
 
 // Passwords, PINs and OTPs are never stored, even if someone types one.
@@ -31,6 +31,8 @@ function mergeData(old, add) {
   const out = { ...(old || {}) };
   for (const [k, v] of Object.entries(add || {})) {
     if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) continue;
+    // A model sometimes echoes a template or a confused reply back as a value; keep those out.
+    if (typeof v === 'string' && (/^<.*>$/.test(v.trim()) || /^(maslan|matlab|kya|what|\?+|unknown username)$/i.test(v.trim()))) continue;
     out[k] = typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : v;
   }
   return out;
@@ -45,7 +47,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function scriptOf(text) {
   const ar = (text.match(/[\u0600-\u06FF]/g) || []).length, la = (text.match(/[A-Za-z]/g) || []).length;
   if (ar > la) return 'URDU SCRIPT: write your whole reply in Urdu script (اردو), everyday spoken Urdu. No Roman letters except brand names.';
-  if (/\b(hai|hain|hoon|hun|nahi|nahin|kya|mera|meri|mere|mein|ka|ki|ke|aap|ap|saal|kar|tha|thi|ghar|kitna|kitne|bhi|aur|haan|ji)\b/i.test(text)) return 'ROMAN URDU: write your whole reply in Roman Urdu (Urdu in English letters), like a WhatsApp message.';
+  if (/\b(hai|hain|hoon|hun|nahi|nahin|kya|mera|meri|mere|mein|ka|ki|ke|aap|ap|saal|kar|tha|thi|ghar|kitna|kitne|bhi|aur|haan|ji|acha|theek|maslan|matlab|chahiye|kia|kay|ky|dakho|dekho|liye|liay|sakti|sakta|hy|ha|bta|bata|wala|wali|hazar|hazaar|mahine|mahina|lakh|bhej|dunga|dungi|nai|koi)\b/i.test(text)) return 'ROMAN URDU: write your whole reply in Roman Urdu (Urdu in English letters), like a WhatsApp message.';
   return 'ENGLISH: write your whole reply in simple English. Do not use any Urdu or Roman Urdu words.';
 }
 
@@ -85,13 +87,22 @@ const asText = m => m.role === 'file' ? `[I attached a file: ${m.content}]` : m.
 // Call 1: the chat reply, plain text, in the person's language.
 async function askReply(history, data) {
   const known = Object.keys(data || {}).length ? JSON.stringify(data) : 'nothing yet';
-  const lastUser = [...history].reverse().find(m => m.role === 'user')?.content || '';
+  const users = history.filter(m => m.role === 'user').map(m => m.content || '');
+  const lastUser = users[users.length - 1] || '';
+  // One word answers ("Salaried", "M.Hassan") say nothing about the script, so use their last real sentence.
+  const scriptText = [...users].reverse().find(t => t.trim().split(/\s+/).length >= 3) || lastUser;
+  const lastAsk = [...history].reverse().find(m => m.role === 'assistant')?.content || '';
+  // Worked out in code so no item gets skipped: what is still missing, in the order to ask.
+  const d = data || {};
+  const order = ['name', 'whatsapp', 'case_type', ...(/salar/i.test(d.case_type || '') ? ['employer_or_work'] : []), 'filed_before', 'income_annual', 'bank_accounts', 'property', 'ig_handle', 'documents_promised'];
+  const missing = order.filter(k => !d[k] && !(k === 'property' && d.vehicles));
   const reply = await groq(REPLY_MODELS, [
-    { role: 'system', content: FILER_SYSTEM + `\n\n== ALREADY GATHERED (never ask these again) ==\n${known}` },
+    { role: 'system', content: FILER_SYSTEM + `\n\n== ALREADY GATHERED BEFORE THEIR LATEST MESSAGE (never ask these again) ==\n${known}` },
     ...history.slice(-30).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: asText(m) })),
-    { role: 'system', content: `Language for THIS reply, whatever the earlier messages used: ${scriptOf(lastUser)} Write only the message.` },
+    { role: 'system', content: `Your last question was: "${lastAsk.slice(-220)}". Their latest message "${lastUser.slice(0, 200)}" is most likely the answer to it. If it is a real answer, accept it in two or three words and ask the NEXT missing item; never ask the same item again. Still missing before their latest message, in order: ${missing.join(', ') || 'nothing, wrap up'} (documents_promised = ask them to attach documents or send them on WhatsApp). If it is a question or a confused word, answer or explain first. Language for THIS reply: ${scriptOf(scriptText)} Write only the message.` },
   ], false);
-  return reply.replace(/^\s*(reply|assistant)\s*:\s*/i, '').replace(/^"|"$/g, '');
+  return reply.replace(/^\s*(reply|assistant)\s*:\s*/i, '').replace(/^"|"$/g, '')
+    .replace(/\s+[\u2013\u2014]\s+/g, ', ').replace(/[\u2011\u2013\u2014]/g, ' ');  // no dashes in what the person reads
 }
 
 // Call 2: the facts in the latest message, as JSON. Runs at the same time as call 1.
