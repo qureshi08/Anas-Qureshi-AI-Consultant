@@ -31,6 +31,8 @@ function mergeData(old, add) {
   const out = { ...(old || {}) };
   for (const [k, v] of Object.entries(add || {})) {
     if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) continue;
+    // Only a full Pakistani mobile number counts (it also triggers the lead email).
+    if (k === 'whatsapp' && String(v).replace(/\D/g, '').replace(/^92/, '0').length !== 11) continue;
     // A model sometimes echoes a template or a confused reply back as a value; keep those out.
     if (typeof v === 'string' && (/^<.*>$/.test(v.trim()) || /^(maslan|matlab|kya|what|\?+|unknown username)$/i.test(v.trim()))) continue;
     out[k] = typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : v;
@@ -99,7 +101,7 @@ async function askReply(history, data) {
   const reply = await groq(REPLY_MODELS, [
     { role: 'system', content: FILER_SYSTEM + `\n\n== ALREADY GATHERED BEFORE THEIR LATEST MESSAGE (never ask these again) ==\n${known}` },
     ...history.slice(-30).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: asText(m) })),
-    { role: 'system', content: `Your last question was: "${lastAsk.slice(-220)}". Their latest message "${lastUser.slice(0, 200)}" is most likely the answer to it. If it is a real answer, accept it in two or three words and ask the NEXT missing item; never ask the same item again. Still missing before their latest message, in order: ${missing.join(', ') || 'nothing, wrap up'} (documents_promised = ask them to attach documents or send them on WhatsApp). If it is a question or a confused word, answer or explain first. Language for THIS reply: ${scriptOf(scriptText)} Write only the message.` },
+    { role: 'system', content: `Your last question was: "${lastAsk.slice(-220)}". Their latest message "${lastUser.slice(0, 200)}" is most likely the answer to it. If it is a real answer, accept it in two or three words and ask the NEXT missing item; never ask the same item again. Still missing before their latest message, in order: ${missing.join(', ') || 'nothing, wrap up'} (documents_promised = ask them to attach documents or send them on WhatsApp). If it is a question, answer it first. If you do not clearly understand it or it does not fit the question, do not accept it: say you did not understand and ask the same question again, simpler, with an example. Language for THIS reply: ${scriptOf(scriptText)} Write only the message.` },
   ], false);
   return reply.replace(/^\s*(reply|assistant)\s*:\s*/i, '').replace(/^"|"$/g, '')
     .replace(/\s+[\u2013\u2014]\s+/g, ', ').replace(/[\u2011\u2013\u2014]/g, ' ');  // no dashes in what the person reads
