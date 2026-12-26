@@ -9,7 +9,10 @@ import { usePathname } from 'next/navigation';
 // 2026-10-27 the Gulf jobs tab opens the referrals-first plan page; the applications board
 // (/admin/jobs) is one link from it. Founder videos,
 // Inbound, AI chats and Call requests moved under Archive; pages and data are kept.
+// Business added 2026-12-27 (Anas: "I want it to act like a whole business now").
+// It is first because the clients who pay now outrank the job search.
 const TABS = [
+  { href: '/admin/business', label: 'Business' },
   { href: '/admin/north-star', label: 'North Star' },
   { href: '/admin/jobs/plan', label: '1. Gulf jobs' },
   { href: '/admin/jobs/startups', label: '2. Startup roles' },
