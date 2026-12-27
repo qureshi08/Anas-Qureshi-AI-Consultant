@@ -26,7 +26,7 @@ export default async function BusinessHome() {
   const todayStr = now.toISOString().slice(0, 10);
 
   const [{ data: clients }, { data: projects }, { data: payments }, { data: expenses },
-         { data: invoices }, { data: deals }, { data: tasks }, { data: milestones }, { data: logs }] = await Promise.all([
+         { data: invoices }, { data: deals }, { data: tasks }, { data: milestones }, { data: logs }, { data: leadRows }] = await Promise.all([
     db.from('biz_clients').select('*').order('created_at'),
     db.from('biz_projects').select('*'),
     db.from('biz_payments').select('*').gte('paid_on', yearStart),
@@ -36,6 +36,7 @@ export default async function BusinessHome() {
     db.from('biz_tasks').select('*, biz_clients(name)').eq('status', 'open').order('due_on', { nullsFirst: false }).limit(12),
     db.from('biz_milestones').select('*, biz_projects(name, client_id)').not('status', 'eq', 'paid').order('due_date', { nullsFirst: false }),
     db.from('biz_log').select('*').order('created_at', { ascending: false }).limit(8),
+    db.from('biz_leads').select('status, next_call_on'),
   ]);
 
   const pays = payments || [], exps = expenses || [], invs = invoices || [];
@@ -59,6 +60,8 @@ export default async function BusinessHome() {
 
   const pipeline = (deals || []).reduce((t, d) => t + Number(d.value || 0) * (Number(d.confidence || 0) / 100), 0);
   const overdue = (tasks || []).filter(t => t.due_on && t.due_on < todayStr);
+  const toCall = (leadRows || []).filter(l => l.status === 'to_call'
+    || (['callback', 'no_answer'].includes(l.status) && (!l.next_call_on || l.next_call_on <= todayStr))).length;
   const dueMilestones = (milestones || []).filter(m => m.status !== 'invoiced');
   const clientName = id => (clients || []).find(c => c.id === id)?.name || '';
 
@@ -74,6 +77,7 @@ export default async function BusinessHome() {
         <Stat label="Waiting to be paid" value={big(outstanding)} note={`${open.length} invoice${open.length === 1 ? '' : 's'} out`} tone={outstanding ? 'var(--accent)' : undefined} />
         <Stat label="Signed, not billed yet" value={big(unbilled)} note={`of ${big(booked)} under contract`} />
         <Stat label="Pipeline, weighted" value={big(pipeline)} note={`${(deals || []).length} open conversations`} />
+        <Stat label="Leads to call" value={toCall} note={`${(leadRows || []).length} leads in total`} tone={toCall ? 'var(--accent)' : undefined} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>

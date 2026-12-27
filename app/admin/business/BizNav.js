@@ -6,6 +6,7 @@ const TABS = [
   { href: '/admin/business/clients', label: 'Clients' },
   { href: '/admin/business/invoices', label: 'Invoices' },
   { href: '/admin/business/money', label: 'Money' },
+  { href: '/admin/business/leads', label: 'Leads' },
   { href: '/admin/business/pipeline', label: 'Pipeline' },
   { href: '/admin/business/tasks', label: 'To do' },
 ];

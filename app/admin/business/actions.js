@@ -318,3 +318,76 @@ export async function deleteTime(f) {
   await db().from('biz_time').delete().eq('id', id);
   refresh([`/admin/business/clients/${uuid(f.get('client_id'))}`]);
 }
+
+/* Leads ------------------------------------------------------------------- */
+const LEAD_STATUS = ['to_call', 'called', 'no_answer', 'callback', 'talking', 'dead', 'won'];
+
+export async function saveLead(f) {
+  await guard();
+  const id = uuid(f.get('id'));
+  const row = {
+    name: s(f, 'name'), business: s(f, 'business'), role: s(f, 'role'), city: s(f, 'city'),
+    phone: s(f, 'phone'), whatsapp: s(f, 'whatsapp') || s(f, 'phone'), email: s(f, 'email'),
+    website: s(f, 'website'), source: s(f, 'source'), found_by: s(f, 'found_by') || 'anas',
+    why: s(f, 'why'), opener: s(f, 'opener'), notes: s(f, 'notes'),
+    next_call_on: s(f, 'next_call_on'), updated_at: new Date().toISOString(),
+  };
+  if (LEAD_STATUS.includes(s(f, 'status'))) row.status = s(f, 'status');
+  if (!row.name && !row.business) return;
+  if (id) await db().from('biz_leads').update(row).eq('id', id);
+  else {
+    await db().from('biz_leads').insert(row);
+    await log('lead', `Lead added: ${row.business || row.name}`);
+  }
+  refresh(['/admin/business/leads']);
+}
+
+// One call logged: it moves the lead, counts the attempt and keeps what they actually said.
+export async function logCall(f) {
+  await guard();
+  const lead_id = uuid(f.get('lead_id')); const outcome = s(f, 'outcome');
+  if (!lead_id || !outcome) return;
+  const called_on = s(f, 'called_on') || new Date().toISOString().slice(0, 10);
+  await db().from('biz_lead_calls').insert({
+    lead_id, called_on, channel: s(f, 'channel') || 'call', outcome, what_they_said: s(f, 'what_they_said'),
+  });
+  const { data: lead } = await db().from('biz_leads').select('call_count, business, name').eq('id', lead_id).single();
+  const map = { no_answer: 'no_answer', not_interested: 'dead', interested: 'talking', callback: 'callback', meeting: 'talking', won: 'won' };
+  const patch = {
+    status: map[outcome] || 'called',
+    call_count: Number(lead?.call_count || 0) + 1,
+    last_called_on: called_on,
+    next_call_on: s(f, 'next_call_on'),
+    updated_at: new Date().toISOString(),
+  };
+  if (outcome === 'not_interested') patch.dead_reason = s(f, 'what_they_said');
+  await db().from('biz_leads').update(patch).eq('id', lead_id);
+  await log('lead', `${lead?.business || lead?.name}: ${outcome.replace(/_/g, ' ')}`);
+  refresh(['/admin/business/leads']);
+}
+
+// A lead that is talking belongs in the pipeline, where it gets a value and a next action.
+export async function leadToDeal(f) {
+  await guard();
+  const id = uuid(f.get('id')); if (!id) return;
+  const { data: l } = await db().from('biz_leads').select('*').eq('id', id).single();
+  if (!l) return;
+  if (l.deal_id) { refresh(['/admin/business/pipeline']); redirect('/admin/business/pipeline'); }
+  const { data: d } = await db().from('biz_deals').insert({
+    title: `Work for ${l.business || l.name}`, company: l.business, contact_name: l.name,
+    contact_channel: l.whatsapp ? 'whatsapp' : 'phone', contact_handle: l.whatsapp || l.phone,
+    source: l.source, stage: 'talking', currency: 'PKR', confidence: 30,
+    next_action: 'Agree what they need and put a price on it', notes: [l.why, l.notes].filter(Boolean).join('\n'),
+  }).select('id').single();
+  await db().from('biz_leads').update({ deal_id: d.id, status: 'talking', updated_at: new Date().toISOString() }).eq('id', id);
+  await log('deal', `From a call: ${l.business || l.name} is in the pipeline`);
+  refresh(['/admin/business/leads', '/admin/business/pipeline']);
+  redirect('/admin/business/pipeline');
+}
+
+export async function deleteLead(f) {
+  await guard();
+  const id = uuid(f.get('id')); if (!id) return;
+  await db().from('biz_leads').delete().eq('id', id);
+  refresh(['/admin/business/leads']);
+}
