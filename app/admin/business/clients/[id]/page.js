@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createAdminClient } from '../../../../../lib/supabase/admin';
 import Chip from '../../Chip';
-import { big, day, money, pkr, S, CURRENCIES, PROJECT_STATUS, MILESTONE_STATUS, METHODS, invoiceTotal } from '../../ui';
+import { big, day, dueDate, money, pkr, S, CURRENCIES, PROJECT_STATUS, MILESTONE_STATUS, METHODS, invoiceTotal } from '../../ui';
 import { saveClient, saveProject, deleteProject, saveMilestone, setMilestoneStatus, deleteMilestone,
          addPayment, saveTask, setTaskStatus, addTime, deleteTime } from '../../actions';
 
@@ -55,7 +55,7 @@ export default async function ClientPage({ params }) {
                 </div>
                 <div style={{ textAlign: 'right', fontSize: 13 }}>
                   <b style={{ fontSize: 17 }}>{money(p.contract_value, p.currency)}</b>
-                  <div style={{ color: 'var(--grey)', fontSize: 12 }}>{p.model}{p.due_date ? ` · due ${day(p.due_date)}` : ''}</div>
+                  <div style={{ color: 'var(--grey)', fontSize: 12 }}>{p.model}{p.due_date ? ` · due ${dueDate(p.due_date, p.date_confirmed)}` : ''}</div>
                   {!!hours && <div style={{ color: 'var(--grey)', fontSize: 12 }}>{hours} h logged</div>}
                 </div>
               </div>
@@ -68,7 +68,7 @@ export default async function ClientPage({ params }) {
                     {ms.map(m => (
                       <tr key={m.id}>
                         <td style={S.td}>{m.title}</td>
-                        <td style={{ ...S.td, whiteSpace: 'nowrap' }}>{day(m.due_date)}</td>
+                        <td style={{ ...S.td, whiteSpace: 'nowrap', color: m.due_date && !m.date_confirmed ? 'var(--grey)' : 'var(--ink)' }}>{dueDate(m.due_date, m.date_confirmed)}</td>
                         <td style={{ ...S.td, ...S.num }}>{money(m.amount, m.currency)}</td>
                         <td style={S.td}>
                           <form action={setMilestoneStatus} style={{ display: 'flex', gap: 6 }}>
@@ -117,6 +117,8 @@ export default async function ClientPage({ params }) {
                   <label><span style={S.label}>Rate</span><input name="rate" defaultValue={p.rate || ''} style={S.input} /></label>
                   <label><span style={S.label}>Start</span><input name="start_date" type="date" defaultValue={p.start_date || ''} style={S.input} /></label>
                   <label><span style={S.label}>Due</span><input name="due_date" type="date" defaultValue={p.due_date || ''} style={S.input} /></label>
+                  <label style={{ fontSize: 13 }}><span style={S.label}>Date agreed with them?</span><br />
+                    <input name="date_confirmed" type="checkbox" defaultChecked={p.date_confirmed} /> confirmed in writing</label>
                   <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>One line</span><input name="summary" defaultValue={p.summary || ''} style={S.input} /></label>
                   <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Scope: what is in, what is out</span><textarea name="scope" rows={3} defaultValue={p.scope || ''} style={S.input} /></label>
                   <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Notes</span><textarea name="notes" rows={2} defaultValue={p.notes || ''} style={S.input} /></label>

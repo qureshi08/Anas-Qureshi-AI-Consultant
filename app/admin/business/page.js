@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { createAdminClient } from '../../../lib/supabase/admin';
 import Chip from './Chip';
-import { big, day, shortDay, money, pkr, S, invoiceTotal } from './ui';
+import { big, day, dueDate, shortDay, money, pkr, S, invoiceTotal } from './ui';
 import { setTaskStatus } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -110,7 +110,7 @@ export default async function BusinessHome() {
             <div key={i.id} style={{ padding: '8px 0', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', gap: 10 }}>
               <Link href={`/admin/business/invoices/${i.id}`} style={{ fontSize: 14, color: 'var(--ink)', textDecoration: 'none' }}>
                 {i.number} · {clientName(i.client_id)}
-                <div style={{ fontSize: 12, color: 'var(--ink3)' }}>due {i.due_date ? day(i.due_date) : 'no date'}</div>
+                <div style={{ fontSize: 12, color: 'var(--ink3)' }}>due {dueDate(i.due_date, true)}</div>
               </Link>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 14, fontWeight: 600 }}>{money(invoiceTotal(i) - (paidBy[i.id] || 0), i.currency)}</div>

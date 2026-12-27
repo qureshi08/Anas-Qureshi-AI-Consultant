@@ -12,6 +12,8 @@ export const big = n => `PKR ${Number(n || 0).toLocaleString('en-US', { maximumF
 export const day = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 export const shortDay = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
 export const today = () => new Date().toISOString().slice(0, 10);
+// A date nobody has agreed with the client is marked, so it never gets read as a promise.
+export const dueDate = (d, confirmed) => !d ? 'no date' : confirmed ? day(d) : `${day(d)} (est)`;
 
 export const invoiceTotal = inv =>
   (inv.biz_invoice_lines || []).reduce((s, l) => s + Number(l.qty || 0) * Number(l.unit_price || 0), 0) + Number(inv.tax || 0);

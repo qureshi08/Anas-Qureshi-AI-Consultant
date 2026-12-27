@@ -54,6 +54,7 @@ export async function saveProject(f) {
     currency: s(f, 'currency') || 'PKR', rate: s(f, 'rate') ? n(f, 'rate') : null,
     status: s(f, 'status') || 'building', start_date: s(f, 'start_date'),
     due_date: s(f, 'due_date'), notes: s(f, 'notes'),
+    date_confirmed: f.get('date_confirmed') === 'on',
   };
   if (!row.name) return;
   if (id) await db().from('biz_projects').update(row).eq('id', id);
