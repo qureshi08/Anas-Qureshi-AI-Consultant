@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { createAdminClient } from '../../../../lib/supabase/admin';
 import Chip from '../Chip';
 import { day, S } from '../ui';
+import Help from '../Help';
 import { saveLead, logCall, leadToDeal, deleteLead } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -75,7 +76,7 @@ export default async function Leads() {
 
         <form action={logCall} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
           <input type="hidden" name="lead_id" value={l.id} />
-          <label style={{ flex: '0 1 130px' }}><span style={S.label}>What happened</span>
+          <label style={{ flex: '0 1 130px' }}><span style={S.label}>What happened<Help k="what happened" /></span>
             <select name="outcome" style={S.input}>{OUTCOMES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
           <label style={{ flex: '0 1 110px' }}><span style={S.label}>How</span>
             <select name="channel" style={S.input}>{['call', 'whatsapp', 'email', 'in person'].map(x => <option key={x}>{x}</option>)}</select></label>
@@ -118,7 +119,7 @@ export default async function Leads() {
               <label><span style={S.label}>Status</span><select name="status" defaultValue={l.status} style={S.input}>{STATUS.map(x => <option key={x} value={x}>{x.replace(/_/g, ' ')}</option>)}</select></label>
               <label><span style={S.label}>Call again on</span><input name="next_call_on" type="date" defaultValue={l.next_call_on || ''} style={S.input} /></label>
               <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Why call</span><input name="why" defaultValue={l.why || ''} style={S.input} /></label>
-              <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Opening line</span><textarea name="opener" rows={2} defaultValue={l.opener || ''} style={S.input} /></label>
+              <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Opening line<Help k="opening line" /></span><textarea name="opener" rows={2} defaultValue={l.opener || ''} style={S.input} /></label>
               <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Notes</span><textarea name="notes" rows={2} defaultValue={l.notes || ''} style={S.input} /></label>
               <input type="hidden" name="found_by" value={l.found_by} />
               <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -135,7 +136,7 @@ export default async function Leads() {
 
   return (
     <div>
-      <h2 style={S.h2}>Leads</h2>
+      <h2 style={S.h2}>Leads<Help k="leads" /></h2>
       <p style={S.sub}>
         {callList.length} to call now · {talking.length} talking · {won.length} gave work · {all.length} in total.
       </p>
@@ -163,8 +164,8 @@ export default async function Leads() {
           <label><span style={S.label}>Website</span><input name="website" style={S.input} /></label>
           <label><span style={S.label}>How you found them</span><input name="source" list="sources" style={S.input} /><datalist id="sources">{SOURCES.map(r => <option key={r} value={r} />)}</datalist></label>
           <label><span style={S.label}>Call on</span><input name="next_call_on" type="date" style={S.input} /></label>
-          <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Why they are worth a call</span><input name="why" placeholder="One line. What they probably do by hand today." style={S.input} /></label>
-          <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Opening line</span><textarea name="opener" rows={2} placeholder="Leave it blank and I will write one." style={S.input} /></label>
+          <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Why they are worth a call<Help k="why call" /></span><input name="why" placeholder="One line. What they probably do by hand today." style={S.input} /></label>
+          <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Opening line<Help k="opening line" /></span><textarea name="opener" rows={2} placeholder="Leave it blank and I will write one." style={S.input} /></label>
           <div style={{ gridColumn: '1 / -1' }}><button className="btn" type="submit">Add lead</button></div>
         </form>
       </details>

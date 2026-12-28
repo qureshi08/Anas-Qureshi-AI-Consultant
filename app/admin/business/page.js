@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createAdminClient } from '../../../lib/supabase/admin';
 import Chip from './Chip';
 import { big, day, dueDate, shortDay, money, pkr, S, invoiceTotal, SPLIT } from './ui';
+import Help from './Help';
 import { setTaskStatus } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 function Stat({ label, value, note, tone }) {
   return (
     <div style={{ ...S.card, padding: 18 }}>
-      <div style={S.label}>{label}</div>
+      <div style={{ ...S.label, display: 'flex', alignItems: 'center' }}>{label}<Help k={label} /></div>
       <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-.035em', marginTop: 6, color: tone || 'var(--ink)' }}>{value}</div>
       {note && <div style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 4 }}>{note}</div>}
     </div>
@@ -55,6 +56,8 @@ export default async function BusinessHome() {
   const floatTarget = Math.round(lifeIn * SPLIT.reserve);
   const yours = lifeIn - lifeOut - taxHeld - floatHeld - drawn;
   const taxShort = Math.max(0, taxOwed - taxHeld);
+  const distributable = lifeIn - lifeOut - taxOwed - floatTarget;
+  const drawDue = Math.max(0, Math.round(distributable * SPLIT.draw) - drawn);
 
   const pays = payments || [], exps = expenses || [], invs = invoices || [];
   const inMonth = pays.filter(p => p.paid_on >= monthStart).reduce((t, p) => t + pkr(p), 0);
@@ -84,7 +87,7 @@ export default async function BusinessHome() {
 
   return (
     <div>
-      <h2 style={S.h2}>Today</h2>
+      <h2 style={S.h2}>Today<Help k="today" /></h2>
       <p style={S.sub}>{(clients || []).filter(c => c.status === 'active').length} active clients · {live.length} live projects · everything in PKR</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12, marginBottom: 14 }}>
@@ -101,9 +104,9 @@ export default async function BusinessHome() {
       <div style={{ ...S.card, padding: 18, marginBottom: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <b style={{ fontSize: 16 }}>Whose money is it</b>
+            <b style={{ fontSize: 16 }}>Whose money is it<Help k="whose money is it" /></b>
             <div style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 2 }}>
-              {Math.round(SPLIT.tax * 100)}% of everything taken in is held for tax and {Math.round(SPLIT.reserve * 100)}% as a float, before any draw.
+              {Math.round(SPLIT.tax * 100)}% of everything taken in is held for tax and {Math.round(SPLIT.reserve * 100)}% as a float. Of what is left, you take {Math.round(SPLIT.draw * 100)}%.
             </div>
           </div>
           <Link href="/admin/business/money" style={{ fontSize: 13, color: 'var(--accent)' }}>Record a draw</Link>
@@ -114,10 +117,11 @@ export default async function BusinessHome() {
             { k: 'Held for tax', v: big(taxHeld), n: taxShort ? `${big(taxShort)} short of ${big(taxOwed)}` : `against ${big(taxOwed)} owed`, c: taxShort ? 'var(--brick)' : 'var(--forest)' },
             { k: 'Float held', v: big(floatHeld), n: `target ${big(floatTarget)}` },
             { k: 'You have drawn', v: big(drawn), n: 'equity out, not an expense' },
+            { k: 'Due to you', v: big(drawDue), n: `your standing ${Math.round(SPLIT.draw * 100)}% of profit`, c: drawDue > 0 ? 'var(--accent)' : 'var(--grey)' },
             { k: 'Yours to draw', v: big(yours), n: 'profit after tax and float', c: yours > 0 ? 'var(--forest)' : 'var(--grey)' },
           ].map(t => (
             <div key={t.k} style={{ background: 'var(--paper2)', borderRadius: 12, padding: 12 }}>
-              <div style={{ fontSize: 11, color: 'var(--grey)', textTransform: 'uppercase', letterSpacing: '.05em', fontWeight: 600 }}>{t.k}</div>
+              <div style={{ fontSize: 11, color: 'var(--grey)', textTransform: 'uppercase', letterSpacing: '.05em', fontWeight: 600, display: 'flex', alignItems: 'center' }}>{t.k}<Help k={t.k} /></div>
               <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-.03em', marginTop: 3, color: t.c || 'var(--ink)' }}>{t.v}</div>
               <div style={{ fontSize: 11, color: t.c === 'var(--brick)' ? 'var(--brick)' : 'var(--ink3)', marginTop: 2 }}>{t.n}</div>
             </div>
@@ -128,7 +132,7 @@ export default async function BusinessHome() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
         <section style={S.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-            <b style={{ fontSize: 16 }}>Next to do</b>
+            <b style={{ fontSize: 16 }}>Next to do<Help k="next to do" /></b>
             <Link href="/admin/business/tasks" style={{ fontSize: 13, color: 'var(--accent)' }}>All</Link>
           </div>
           {!tasks?.length && <p style={{ fontSize: 14, color: 'var(--ink3)', margin: 0 }}>Nothing open.</p>}
@@ -151,7 +155,7 @@ export default async function BusinessHome() {
 
         <section style={S.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-            <b style={{ fontSize: 16 }}>Money to collect</b>
+            <b style={{ fontSize: 16 }}>Money to collect<Help k="money to collect" /></b>
             <Link href="/admin/business/invoices" style={{ fontSize: 13, color: 'var(--accent)' }}>Invoices</Link>
           </div>
           {!open.length && !dueMilestones.length && <p style={{ fontSize: 14, color: 'var(--ink3)', margin: 0 }}>Nothing out and nothing ready to bill.</p>}
@@ -179,7 +183,7 @@ export default async function BusinessHome() {
 
         <section style={S.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-            <b style={{ fontSize: 16 }}>Clients</b>
+            <b style={{ fontSize: 16 }}>Clients<Help k="clients" /></b>
             <Link href="/admin/business/clients" style={{ fontSize: 13, color: 'var(--accent)' }}>All</Link>
           </div>
           {(clients || []).map(c => {

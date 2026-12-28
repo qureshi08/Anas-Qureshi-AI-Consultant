@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { createAdminClient } from '../../../../../lib/supabase/admin';
 import Chip from '../../Chip';
 import { big, day, dueDate, money, pkr, S, CURRENCIES, PROJECT_STATUS, MILESTONE_STATUS, METHODS, invoiceTotal } from '../../ui';
+import Help from '../../Help';
 import { saveClient, saveProject, deleteProject, saveMilestone, setMilestoneStatus, deleteMilestone,
          addPayment, saveTask, setTaskStatus, addTime, deleteTime } from '../../actions';
 
@@ -149,7 +150,7 @@ export default async function ClientPage({ params }) {
       {/* Invoices and money ---------------------------------------------- */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14, marginTop: 26 }}>
         <section style={S.card}>
-          <b style={{ fontSize: 16, display: 'block', marginBottom: 8 }}>Invoices</b>
+          <b style={{ fontSize: 16, display: 'block', marginBottom: 8 }}>Invoices<Help k="invoices" /></b>
           {!invoices?.length && <p style={{ fontSize: 14, color: 'var(--ink3)' }}>None yet.</p>}
           {(invoices || []).map(i => (
             <Link key={i.id} href={`/admin/business/invoices/${i.id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: '1px solid var(--line)', color: 'var(--ink)', textDecoration: 'none' }}>
@@ -161,7 +162,7 @@ export default async function ClientPage({ params }) {
         </section>
 
         <section style={S.card}>
-          <b style={{ fontSize: 16, display: 'block', marginBottom: 8 }}>Money received</b>
+          <b style={{ fontSize: 16, display: 'block', marginBottom: 8 }}>Money received<Help k="money received" /></b>
           {!payments?.length && <p style={{ fontSize: 14, color: 'var(--ink3)' }}>Nothing has landed yet.</p>}
           {(payments || []).map(p => (
             <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: '1px solid var(--line)' }}>

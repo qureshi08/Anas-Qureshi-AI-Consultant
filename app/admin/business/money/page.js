@@ -2,6 +2,7 @@
 // Cash basis on purpose: a row counts on the day it moved, which is also what the tax return needs.
 import { createAdminClient } from '../../../../lib/supabase/admin';
 import { big, day, money, pkr, S, CURRENCIES, METHODS, EXPENSE_CATEGORIES, SPLIT, DRAW_LABEL } from '../ui';
+import Help from '../Help';
 import { addPayment, deletePayment, saveExpense, deleteExpense, addDraw, deleteDraw } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,8 @@ export default async function Money({ searchParams }) {
   const taxOwed = Math.round(lifetimeIn * SPLIT.tax);
   const floatTarget = Math.round(lifetimeIn * SPLIT.reserve);
   const yours = profit - taxHeld - floatHeld - drawn;
+  const distributable = profit - taxOwed - floatTarget;
+  const drawDue = Math.max(0, Math.round(distributable * SPLIT.draw) - drawn);
   const pays = payments || [], exps = expenses || [];
   const inTotal = pays.reduce((t, p) => t + pkr(p), 0);
   const outTotal = exps.reduce((t, e) => t + pkr(e), 0);
@@ -49,7 +52,7 @@ export default async function Money({ searchParams }) {
 
   return (
     <div>
-      <h2 style={S.h2}>Money</h2>
+      <h2 style={S.h2}>Money<Help k="money" /></h2>
       <p style={S.sub}>{year}: {big(inTotal)} in, {big(outTotal)} out, {big(inTotal - outTotal)} kept.</p>
 
       {/* Month bars ---------------------------------------------------- */}
@@ -80,7 +83,7 @@ export default async function Money({ searchParams }) {
               <select name="client_id" style={S.input}><option value="">None</option>{(clients || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label style={{ flex: '1 1 110px' }}><span style={S.label}>Amount</span><input name="amount" required style={S.input} /></label>
             <label style={{ flex: '0 1 90px' }}><span style={S.label}>Currency</span><select name="currency" style={S.input}>{CURRENCIES.map(x => <option key={x}>{x}</option>)}</select></label>
-            <label style={{ flex: '0 1 100px' }}><span style={S.label}>To PKR</span><input name="fx_to_pkr" defaultValue="1" style={S.input} /></label>
+            <label style={{ flex: '0 1 100px' }}><span style={S.label}>To PKR<Help k="rate to pkr" /></span><input name="fx_to_pkr" defaultValue="1" style={S.input} /></label>
             <label style={{ flex: '1 1 130px' }}><span style={S.label}>Day</span><input name="paid_on" type="date" style={S.input} /></label>
             <label style={{ flex: '1 1 110px' }}><span style={S.label}>How</span><select name="method" style={S.input}>{METHODS.map(x => <option key={x}>{x}</option>)}</select></label>
             <label style={{ flex: '2 1 140px' }}><span style={S.label}>Reference</span><input name="reference" style={S.input} /></label>
@@ -113,11 +116,11 @@ export default async function Money({ searchParams }) {
             <label style={{ flex: '1 1 120px' }}><span style={S.label}>Vendor</span><input name="vendor" style={S.input} /></label>
             <label style={{ flex: '1 1 110px' }}><span style={S.label}>Amount</span><input name="amount" required style={S.input} /></label>
             <label style={{ flex: '0 1 90px' }}><span style={S.label}>Currency</span><select name="currency" style={S.input}>{CURRENCIES.map(x => <option key={x}>{x}</option>)}</select></label>
-            <label style={{ flex: '0 1 100px' }}><span style={S.label}>To PKR</span><input name="fx_to_pkr" defaultValue="1" style={S.input} /></label>
+            <label style={{ flex: '0 1 100px' }}><span style={S.label}>To PKR<Help k="rate to pkr" /></span><input name="fx_to_pkr" defaultValue="1" style={S.input} /></label>
             <label style={{ flex: '1 1 130px' }}><span style={S.label}>Day</span><input name="spent_on" type="date" style={S.input} /></label>
             <label style={{ flex: '2 1 150px' }}><span style={S.label}>Project</span>
               <select name="project_id" style={S.input}><option value="">None</option>{(projects || []).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-            <label style={{ flex: '0 1 110px', fontSize: 13 }}><span style={S.label}>Bill it on</span><br /><input name="billable" type="checkbox" /></label>
+            <label style={{ flex: '0 1 110px', fontSize: 13 }}><span style={S.label}>Bill it on<Help k="bill it on" /></span><br /><input name="billable" type="checkbox" /></label>
             <button className="btn" type="submit">Record</button>
           </form>
           {!!Object.keys(byCategory).length && (
@@ -148,11 +151,11 @@ export default async function Money({ searchParams }) {
 
       {/* Owner and reserves ------------------------------------------- */}
       <section style={{ ...S.card, marginTop: 16 }}>
-        <div style={{ ...S.label, marginBottom: 4 }}>Yours and the business&rsquo;s</div>
+        <div style={{ ...S.label, marginBottom: 4, display: 'flex', alignItems: 'center' }}>Yours and the business&rsquo;s<Help k={"yours and the business\u2019s"} /></div>
         <p style={{ fontSize: 13, color: 'var(--ink3)', margin: '0 0 14px', maxWidth: 620 }}>
           Every rupee that comes in is split before anybody gets paid: {Math.round(SPLIT.tax * 100)}% held for tax,
           which was never your money, and {Math.round(SPLIT.reserve * 100)}% kept as a float. What is left is profit,
-          and a draw comes out of profit, never out of what a client paid.
+          and your standing rule takes {Math.round(SPLIT.draw * 100)}% of it. A draw comes out of profit, never out of what a client paid.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 16 }}>
           {[
@@ -161,10 +164,11 @@ export default async function Money({ searchParams }) {
             { k: 'Held for tax', v: taxHeld, want: taxOwed, c: 'var(--amber)' },
             { k: 'Float held', v: floatHeld, want: floatTarget },
             { k: 'You have drawn', v: drawn },
+            { k: 'Due to you', v: drawDue, c: drawDue > 0 ? 'var(--accent)' : 'var(--grey)' },
             { k: 'Yours to draw', v: yours, c: yours > 0 ? 'var(--forest)' : 'var(--grey)' },
           ].map(t => (
             <div key={t.k} style={{ background: 'var(--paper2)', borderRadius: 12, padding: 12 }}>
-              <div style={{ fontSize: 11, color: 'var(--grey)', textTransform: 'uppercase', letterSpacing: '.05em', fontWeight: 600 }}>{t.k}</div>
+              <div style={{ fontSize: 11, color: 'var(--grey)', textTransform: 'uppercase', letterSpacing: '.05em', fontWeight: 600, display: 'flex', alignItems: 'center' }}>{t.k}<Help k={t.k} /></div>
               <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-.02em', marginTop: 3, color: t.c || 'var(--ink)' }}>{big(t.v)}</div>
               {t.want != null && t.v < t.want && (
                 <div style={{ fontSize: 11, color: 'var(--brick)', marginTop: 2 }}>{big(t.want - t.v)} short of {big(t.want)}</div>
@@ -181,7 +185,7 @@ export default async function Money({ searchParams }) {
           <label><span style={S.label}>Amount</span><input name="amount" type="number" step="0.01" style={S.input} required /></label>
           <label><span style={S.label}>Currency</span>
             <select name="currency" style={S.input} defaultValue="PKR">{CURRENCIES.map(c => <option key={c}>{c}</option>)}</select></label>
-          <label><span style={S.label}>Rate to PKR</span><input name="fx_to_pkr" type="number" step="0.0001" defaultValue="1" style={S.input} /></label>
+          <label><span style={S.label}>Rate to PKR<Help k="rate to pkr" /></span><input name="fx_to_pkr" type="number" step="0.0001" defaultValue="1" style={S.input} /></label>
           <label><span style={S.label}>Date</span><input name="happened_on" type="date" defaultValue={new Date().toISOString().slice(0, 10)} style={S.input} /></label>
           <label style={{ gridColumn: 'span 2' }}><span style={S.label}>Note</span><input name="note" style={S.input} placeholder="moved to the tax account" /></label>
           <button className="btn dark" type="submit">Record</button>

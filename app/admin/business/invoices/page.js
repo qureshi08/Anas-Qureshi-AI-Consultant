@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createAdminClient } from '../../../../lib/supabase/admin';
 import Chip from '../Chip';
 import { big, day, money, S, CURRENCIES, invoiceTotal } from '../ui';
+import Help from '../Help';
 import { createInvoice } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ export default async function Invoices({ searchParams }) {
 
   return (
     <div>
-      <h2 style={S.h2}>Invoices</h2>
+      <h2 style={S.h2}>Invoices<Help k="invoices" /></h2>
       <p style={S.sub}>{big(outstanding)} still to collect.</p>
 
       <details style={{ ...S.card, marginBottom: 20 }} open={!!pre.client}>
@@ -50,10 +51,10 @@ export default async function Invoices({ searchParams }) {
           <label><span style={S.label}>Issue date</span><input name="issue_date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} style={S.input} /></label>
           <label><span style={S.label}>Due date</span><input name="due_date" type="date" style={S.input} /></label>
           <label><span style={S.label}>Currency</span><select name="currency" defaultValue={m?.currency || 'PKR'} style={S.input}>{CURRENCIES.map(x => <option key={x}>{x}</option>)}</select></label>
-          <label><span style={S.label}>Rate to PKR</span><input name="fx_to_pkr" defaultValue="1" style={S.input} /></label>
+          <label><span style={S.label}>Rate to PKR<Help k="rate to pkr" /></span><input name="fx_to_pkr" defaultValue="1" style={S.input} /></label>
           <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>First line</span><input name="line_description" defaultValue={m?.title || ''} placeholder="What they are paying for" style={S.input} /></label>
           <label><span style={S.label}>Amount</span><input name="line_amount" defaultValue={m?.amount || ''} style={S.input} /></label>
-          <label><span style={S.label}>Tax or withholding</span><input name="tax" defaultValue="0" style={S.input} /></label>
+          <label><span style={S.label}>Tax or withholding<Help k="tax or withholding" /></span><input name="tax" defaultValue="0" style={S.input} /></label>
           <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Terms</span><input name="terms" defaultValue="Payable within 7 days of this invoice." style={S.input} /></label>
           <div style={{ gridColumn: '1 / -1' }}><button className="btn" type="submit">Create invoice</button></div>
         </form>

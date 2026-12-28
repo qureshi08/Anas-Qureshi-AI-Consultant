@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { createAdminClient } from '../../../../../lib/supabase/admin';
 import Chip from '../../Chip';
 import { day, money, S, INVOICE_STATUS, METHODS, CURRENCIES } from '../../ui';
+import Help from '../../Help';
 import { addInvoiceLine, deleteInvoiceLine, setInvoiceStatus, updateInvoice, deleteInvoice, addPayment } from '../../actions';
 
 export const dynamic = 'force-dynamic';
@@ -82,7 +83,7 @@ export default async function InvoicePage({ params }) {
       {/* Controls ------------------------------------------------------ */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14, marginTop: 16 }}>
         <section style={S.card}>
-          <b style={{ fontSize: 16, display: 'block', marginBottom: 10 }}>Move it along</b>
+          <b style={{ fontSize: 16, display: 'block', marginBottom: 10 }}>Move it along<Help k="move it along" /></b>
           <form action={setInvoiceStatus} style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
             <input type="hidden" name="id" value={i.id} />
             <label style={{ flex: 1 }}><span style={S.label}>Status</span>
@@ -116,7 +117,7 @@ export default async function InvoicePage({ params }) {
         </section>
 
         <section style={S.card}>
-          <b style={{ fontSize: 16, display: 'block', marginBottom: 10 }}>Payments against it</b>
+          <b style={{ fontSize: 16, display: 'block', marginBottom: 10 }}>Payments against it<Help k="payments against it" /></b>
           {!payments?.length && <p style={{ fontSize: 14, color: 'var(--ink3)' }}>Nothing yet.</p>}
           {(payments || []).map(p => (
             <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderTop: '1px solid var(--line)' }}>

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { createAdminClient } from '../../../../lib/supabase/admin';
 import { day, S } from '../ui';
+import Help from '../Help';
 import { saveTask, setTaskStatus, deleteTask } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -46,7 +47,7 @@ export default async function Tasks() {
 
   return (
     <div>
-      <h2 style={S.h2}>To do</h2>
+      <h2 style={S.h2}>To do<Help k="to do" /></h2>
       <p style={S.sub}>{open.length} open · {open.filter(t => t.due_on && t.due_on < todayStr).length} past its date.</p>
 
       <div style={{ ...S.card, marginBottom: 20 }}>

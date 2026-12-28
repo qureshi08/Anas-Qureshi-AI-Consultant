@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { createAdminClient } from '../../../../lib/supabase/admin';
 import Chip from '../Chip';
 import { big, day, pkr, S, CURRENCIES } from '../ui';
+import Help from '../Help';
 import { saveClient } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ export default async function Clients() {
   ]);
   return (
     <div>
-      <h2 style={S.h2}>Clients</h2>
+      <h2 style={S.h2}>Clients<Help k="clients" /></h2>
       <p style={S.sub}>Everyone who pays, what they signed for and what has actually landed.</p>
 
       <div style={{ display: 'grid', gap: 12, marginBottom: 24 }}>
@@ -51,7 +52,7 @@ export default async function Clients() {
         <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Add a client</summary>
         <form action={saveClient} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10, marginTop: 14 }}>
           <label><span style={S.label}>Name</span><input name="name" required style={S.input} /></label>
-          <label><span style={S.label}>Legal name for invoices</span><input name="legal_name" style={S.input} /></label>
+          <label><span style={S.label}>Legal name for invoices<Help k="legal name for invoices" /></span><input name="legal_name" style={S.input} /></label>
           <label><span style={S.label}>Contact</span><input name="contact_name" style={S.input} /></label>
           <label><span style={S.label}>Email</span><input name="contact_email" type="email" style={S.input} /></label>
           <label><span style={S.label}>WhatsApp</span><input name="contact_whatsapp" style={S.input} /></label>

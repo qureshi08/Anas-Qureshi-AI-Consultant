@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { createAdminClient } from '../../../../lib/supabase/admin';
 import Chip from '../Chip';
 import { big, day, money, S, STAGES, CURRENCIES } from '../ui';
+import Help from '../Help';
 import { saveDeal, setDealStage, dealToClient, deleteDeal } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export default async function Pipeline() {
 
   return (
     <div>
-      <h2 style={S.h2}>Pipeline</h2>
+      <h2 style={S.h2}>Pipeline<Help k="pipeline" /></h2>
       <p style={S.sub}>{open.length} open · {big(open.reduce((t, d) => t + Number(d.value || 0), 0))} on the table · {big(weighted)} weighted by confidence.</p>
 
       <details style={{ ...S.card, marginBottom: 20 }}>
@@ -34,7 +35,7 @@ export default async function Pipeline() {
           <label><span style={S.label}>Stage</span><select name="stage" style={S.input}>{STAGES.map(x => <option key={x}>{x}</option>)}</select></label>
           <label><span style={S.label}>Value</span><input name="value" style={S.input} /></label>
           <label><span style={S.label}>Currency</span><select name="currency" style={S.input}>{CURRENCIES.map(x => <option key={x}>{x}</option>)}</select></label>
-          <label><span style={S.label}>Confidence %</span><input name="confidence" defaultValue="30" style={S.input} /></label>
+          <label><span style={S.label}>Confidence %<Help k="confidence %" /></span><input name="confidence" defaultValue="30" style={S.input} /></label>
           <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Next action</span><input name="next_action" placeholder="Send the scope and the price" style={S.input} /></label>
           <label><span style={S.label}>By when</span><input name="next_action_on" type="date" style={S.input} /></label>
           <label style={{ gridColumn: '1 / -1' }}><span style={S.label}>Notes</span><textarea name="notes" rows={2} style={S.input} /></label>
