@@ -1,8 +1,8 @@
 // /admin/business/money — the books. Money in, money out, and what was kept, month by month.
 // Cash basis on purpose: a row counts on the day it moved, which is also what the tax return needs.
 import { createAdminClient } from '../../../../lib/supabase/admin';
-import { big, day, money, pkr, S, CURRENCIES, METHODS, EXPENSE_CATEGORIES } from '../ui';
-import { addPayment, deletePayment, saveExpense, deleteExpense } from '../actions';
+import { big, day, money, pkr, S, CURRENCIES, METHODS, EXPENSE_CATEGORIES, SPLIT, DRAW_LABEL } from '../ui';
+import { addPayment, deletePayment, saveExpense, deleteExpense, addDraw, deleteDraw } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +16,22 @@ export default async function Money({ searchParams }) {
     db.from('biz_clients').select('id, name, currency').order('name'),
     db.from('biz_projects').select('id, name').order('name'),
   ]);
+  // Draws and reserves are counted over all time, not just this year: tax set aside in December is
+  // still held for a return filed the next September, so a year window would make it vanish.
+  const { data: draws } = await db.from('biz_draws').select('*').order('happened_on', { ascending: false });
+  const dr = draws || [];
+  const sum = k => dr.filter(d => d.kind === k).reduce((t, d) => t + pkr(d), 0);
+  const allIn = (await db.from('biz_payments').select('amount, fx_to_pkr')).data || [];
+  const allOut = (await db.from('biz_expenses').select('amount, fx_to_pkr')).data || [];
+  const lifetimeIn = allIn.reduce((t, p) => t + pkr(p), 0);
+  const lifetimeOut = allOut.reduce((t, e) => t + pkr(e), 0);
+  const profit = lifetimeIn - lifetimeOut;
+  const taxHeld = sum('tax_reserve') - sum('tax_paid');
+  const floatHeld = sum('operating_reserve') - sum('reserve_spent');
+  const drawn = sum('draw');
+  const taxOwed = Math.round(lifetimeIn * SPLIT.tax);
+  const floatTarget = Math.round(lifetimeIn * SPLIT.reserve);
+  const yours = profit - taxHeld - floatHeld - drawn;
   const pays = payments || [], exps = expenses || [];
   const inTotal = pays.reduce((t, p) => t + pkr(p), 0);
   const outTotal = exps.reduce((t, e) => t + pkr(e), 0);
@@ -129,6 +145,65 @@ export default async function Money({ searchParams }) {
           </table>
         </section>
       </div>
+
+      {/* Owner and reserves ------------------------------------------- */}
+      <section style={{ ...S.card, marginTop: 16 }}>
+        <div style={{ ...S.label, marginBottom: 4 }}>Yours and the business&rsquo;s</div>
+        <p style={{ fontSize: 13, color: 'var(--ink3)', margin: '0 0 14px', maxWidth: 620 }}>
+          Every rupee that comes in is split before anybody gets paid: {Math.round(SPLIT.tax * 100)}% held for tax,
+          which was never your money, and {Math.round(SPLIT.reserve * 100)}% kept as a float. What is left is profit,
+          and a draw comes out of profit, never out of what a client paid.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 16 }}>
+          {[
+            { k: 'Taken in, all time', v: lifetimeIn },
+            { k: 'Profit so far', v: profit },
+            { k: 'Held for tax', v: taxHeld, want: taxOwed, c: 'var(--amber)' },
+            { k: 'Float held', v: floatHeld, want: floatTarget },
+            { k: 'You have drawn', v: drawn },
+            { k: 'Yours to draw', v: yours, c: yours > 0 ? 'var(--forest)' : 'var(--grey)' },
+          ].map(t => (
+            <div key={t.k} style={{ background: 'var(--paper2)', borderRadius: 12, padding: 12 }}>
+              <div style={{ fontSize: 11, color: 'var(--grey)', textTransform: 'uppercase', letterSpacing: '.05em', fontWeight: 600 }}>{t.k}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-.02em', marginTop: 3, color: t.c || 'var(--ink)' }}>{big(t.v)}</div>
+              {t.want != null && t.v < t.want && (
+                <div style={{ fontSize: 11, color: 'var(--brick)', marginTop: 2 }}>{big(t.want - t.v)} short of {big(t.want)}</div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <form action={addDraw} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, alignItems: 'end', marginBottom: 14 }}>
+          <label><span style={S.label}>What</span>
+            <select name="kind" style={S.input} defaultValue="tax_reserve">
+              {Object.entries(DRAW_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select></label>
+          <label><span style={S.label}>Amount</span><input name="amount" type="number" step="0.01" style={S.input} required /></label>
+          <label><span style={S.label}>Currency</span>
+            <select name="currency" style={S.input} defaultValue="PKR">{CURRENCIES.map(c => <option key={c}>{c}</option>)}</select></label>
+          <label><span style={S.label}>Rate to PKR</span><input name="fx_to_pkr" type="number" step="0.0001" defaultValue="1" style={S.input} /></label>
+          <label><span style={S.label}>Date</span><input name="happened_on" type="date" defaultValue={new Date().toISOString().slice(0, 10)} style={S.input} /></label>
+          <label style={{ gridColumn: 'span 2' }}><span style={S.label}>Note</span><input name="note" style={S.input} placeholder="moved to the tax account" /></label>
+          <button className="btn dark" type="submit">Record</button>
+        </form>
+
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <tbody>
+            {!dr.length && <tr><td style={{ ...S.td, color: 'var(--ink3)' }}>Nothing set aside or drawn yet.</td></tr>}
+            {dr.map(d => (
+              <tr key={d.id}>
+                <td style={S.td}>{day(d.happened_on)}</td>
+                <td style={S.td}>{DRAW_LABEL[d.kind] || d.kind}<div style={{ fontSize: 12, color: 'var(--ink3)' }}>{d.note}</div></td>
+                <td style={{ ...S.td, ...S.num, fontWeight: 600, color: d.kind === 'draw' ? 'var(--accent)' : 'var(--ink)' }}>{money(d.amount, d.currency)}</td>
+                <td style={{ ...S.td, ...S.num }}>
+                  <form action={deleteDraw}><input type="hidden" name="id" value={d.id} />
+                    <button type="submit" style={{ border: 0, background: 'none', color: 'var(--grey)', cursor: 'pointer' }}>×</button></form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </div>
   );
 }

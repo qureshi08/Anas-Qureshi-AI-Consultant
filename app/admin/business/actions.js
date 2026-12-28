@@ -391,3 +391,26 @@ export async function deleteLead(f) {
   await db().from('biz_leads').delete().eq('id', id);
   refresh(['/admin/business/leads']);
 }
+
+// Owner draws and reserves. A draw is not an expense, it is equity going out, so it lives in its
+// own table and never touches the profit and loss.
+export async function addDraw(f) {
+  await guard();
+  const kind = s(f, 'kind') || 'draw';
+  const amount = n(f, 'amount');
+  if (!amount) return;
+  await db().from('biz_draws').insert({
+    happened_on: s(f, 'happened_on') || new Date().toISOString().slice(0, 10),
+    kind, amount, currency: s(f, 'currency') || 'PKR', fx_to_pkr: n(f, 'fx_to_pkr', 1) || 1,
+    note: s(f, 'note'),
+  });
+  await log('money', `${kind.replace(/_/g, ' ')}: ${amount.toLocaleString()}`);
+  refresh(['/admin/business/money', '/admin/business']);
+}
+
+export async function deleteDraw(f) {
+  await guard();
+  const id = uuid(f.get('id')); if (!id) return;
+  await db().from('biz_draws').delete().eq('id', id);
+  refresh(['/admin/business/money', '/admin/business']);
+}

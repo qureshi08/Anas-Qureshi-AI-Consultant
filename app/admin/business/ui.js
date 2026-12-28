@@ -42,3 +42,13 @@ export const chipColor = s => {
   if (['sent', 'invoiced', 'negotiation', 'partial'].includes(s)) return { background: 'var(--amber-fill)', color: 'var(--amber)' };
   return { background: 'var(--brick-fill)', color: 'var(--brick)' };
 };
+
+// How every rupee that comes in is split, before anybody gets paid. Tax first because it was never
+// the business's money; then a small float so a dead laptop or an API bill never has to come out of
+// the salary. What is left is profit, and the owner draws from profit, never from revenue.
+export const SPLIT = { tax: 0.30, reserve: 0.10 };
+export const DRAW_KINDS = ['draw', 'tax_reserve', 'operating_reserve', 'tax_paid', 'reserve_spent'];
+export const DRAW_LABEL = {
+  draw: 'Owner draw', tax_reserve: 'Set aside for tax', operating_reserve: 'Set aside as float',
+  tax_paid: 'Tax actually paid', reserve_spent: 'Float spent',
+};
