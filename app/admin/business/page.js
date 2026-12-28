@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { createAdminClient } from '../../../lib/supabase/admin';
 import Chip from './Chip';
-import { big, day, dueDate, shortDay, money, pkr, S, invoiceTotal } from './ui';
+import { big, day, dueDate, shortDay, money, pkr, S, invoiceTotal, SPLIT } from './ui';
 import { setTaskStatus } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -38,6 +38,23 @@ export default async function BusinessHome() {
     db.from('biz_log').select('*').order('created_at', { ascending: false }).limit(8),
     db.from('biz_leads').select('status, next_call_on'),
   ]);
+  // The split is counted over all time, never per year. Tax held in December pays a return filed
+  // the next September, so a year window would make the money look like it had disappeared.
+  const [{ data: allIn }, { data: allOut }, { data: draws }] = await Promise.all([
+    db.from('biz_payments').select('amount, fx_to_pkr'),
+    db.from('biz_expenses').select('amount, fx_to_pkr'),
+    db.from('biz_draws').select('kind, amount, fx_to_pkr'),
+  ]);
+  const dsum = k => (draws || []).filter(d => d.kind === k).reduce((t, d) => t + pkr(d), 0);
+  const lifeIn = (allIn || []).reduce((t, r) => t + pkr(r), 0);
+  const lifeOut = (allOut || []).reduce((t, r) => t + pkr(r), 0);
+  const taxHeld = dsum('tax_reserve') - dsum('tax_paid');
+  const floatHeld = dsum('operating_reserve') - dsum('reserve_spent');
+  const drawn = dsum('draw');
+  const taxOwed = Math.round(lifeIn * SPLIT.tax);
+  const floatTarget = Math.round(lifeIn * SPLIT.reserve);
+  const yours = lifeIn - lifeOut - taxHeld - floatHeld - drawn;
+  const taxShort = Math.max(0, taxOwed - taxHeld);
 
   const pays = payments || [], exps = expenses || [], invs = invoices || [];
   const inMonth = pays.filter(p => p.paid_on >= monthStart).reduce((t, p) => t + pkr(p), 0);
@@ -78,6 +95,34 @@ export default async function BusinessHome() {
         <Stat label="Signed, not billed yet" value={big(unbilled)} note={`of ${big(booked)} under contract`} />
         <Stat label="Pipeline, weighted" value={big(pipeline)} note={`${(deals || []).length} open conversations`} />
         <Stat label="Leads to call" value={toCall} note={`${(leadRows || []).length} leads in total`} tone={toCall ? 'var(--accent)' : undefined} />
+      </div>
+
+      {/* Whose money is it ------------------------------------------- */}
+      <div style={{ ...S.card, padding: 18, marginBottom: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+          <div>
+            <b style={{ fontSize: 16 }}>Whose money is it</b>
+            <div style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 2 }}>
+              {Math.round(SPLIT.tax * 100)}% of everything taken in is held for tax and {Math.round(SPLIT.reserve * 100)}% as a float, before any draw.
+            </div>
+          </div>
+          <Link href="/admin/business/money" style={{ fontSize: 13, color: 'var(--accent)' }}>Record a draw</Link>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+          {[
+            { k: 'Taken in, all time', v: big(lifeIn), n: 'every payment that landed' },
+            { k: 'Held for tax', v: big(taxHeld), n: taxShort ? `${big(taxShort)} short of ${big(taxOwed)}` : `against ${big(taxOwed)} owed`, c: taxShort ? 'var(--brick)' : 'var(--forest)' },
+            { k: 'Float held', v: big(floatHeld), n: `target ${big(floatTarget)}` },
+            { k: 'You have drawn', v: big(drawn), n: 'equity out, not an expense' },
+            { k: 'Yours to draw', v: big(yours), n: 'profit after tax and float', c: yours > 0 ? 'var(--forest)' : 'var(--grey)' },
+          ].map(t => (
+            <div key={t.k} style={{ background: 'var(--paper2)', borderRadius: 12, padding: 12 }}>
+              <div style={{ fontSize: 11, color: 'var(--grey)', textTransform: 'uppercase', letterSpacing: '.05em', fontWeight: 600 }}>{t.k}</div>
+              <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-.03em', marginTop: 3, color: t.c || 'var(--ink)' }}>{t.v}</div>
+              <div style={{ fontSize: 11, color: t.c === 'var(--brick)' ? 'var(--brick)' : 'var(--ink3)', marginTop: 2 }}>{t.n}</div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
